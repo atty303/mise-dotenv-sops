@@ -1,0 +1,7 @@
+[tools.hk]
+version = "1.12.0"
+backend = "aqua:jdx/hk"
+
+[tools.pkl]
+version = "0.29.1"
+backend = "aqua:apple/pkl"

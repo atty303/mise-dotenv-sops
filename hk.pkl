@@ -68,11 +68,6 @@ local language_linters = new Mapping<String, Step> {
   // TODO: detekt
 
   // # Lua
-  ["lua:luacheck"] {
-    glob = List("*.lua")
-    prefix = "mise exec luacheck --"
-    check = "luacheck {{files}}"
-  }
   ["lua:stylua"] = (Builtins.stylua) {
     glob = List("*.lua")
     stage = glob
