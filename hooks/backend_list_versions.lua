@@ -1,3 +1,3 @@
 function PLUGIN:BackendListVersions(_ctx)
-  return { versions = { "main" } }
+  return { versions = { "1.0.0" } }
 end

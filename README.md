@@ -1,4 +1,4 @@
-# mise=dotenv-sops (mise backend plugin)
+# mise-dotenv-sops (mise backend plugin)
 
 Load environment variables from `.env*.{yaml,json}` on **`activate`** using *
 *SOPS** (with fallbacks) and expand shell-like variables in values.

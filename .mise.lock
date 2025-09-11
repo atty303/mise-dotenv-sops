@@ -5,3 +5,7 @@ backend = "aqua:jdx/hk"
 [tools.pkl]
 version = "0.29.1"
 backend = "aqua:apple/pkl"
+
+[tools.yq]
+version = "4.45.1"
+backend = "aqua:mikefarah/yq"

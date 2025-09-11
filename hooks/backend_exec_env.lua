@@ -1,10 +1,22 @@
 local cmd = require("cmd")
 local json = require("json")
-local file = require("file")
 local expand = require("expand").expand
 
+local is_log = os.getenv("MISE_TOOL_OPTS__LOG") and true or false
+local function log(message)
+  if is_log then
+    print("[sops-dotenv] " .. message)
+  end
+end
+
 local function exists(p)
-  return p and file.exists and file.exists(p) or false
+  local f = io.open(p, "r")
+  if f ~= nil then
+    io.close(f)
+    return true
+  else
+    return false
+  end
 end
 
 local function split_csv(s)
@@ -22,25 +34,24 @@ local function candidates()
   local xs = {}
   local function push(p)
     if exists(p) then
+      log(p .. ": found")
       table.insert(xs, p)
+    else
+      log(p .. ": missing")
     end
   end
 
-  -- base
-  push(file.join_path(".env.yaml"))
-  push(file.join_path(".env.json"))
+  push(".env.yaml")
+  push(".env.json")
+  push(".env.local.yaml")
+  push(".env.local.json")
 
-  -- local
-  push(file.join_path(".env.local.yaml"))
-  push(file.join_path(".env.local.json"))
-
-  -- env-specific
   local envs = split_csv(os.getenv("MISE_ENV"))
   for _, e in ipairs(envs) do
-    push(file.join_path(".env." .. e .. ".yaml"))
-    push(file.join_path(".env." .. e .. ".json"))
-    push(file.join_path(".env." .. e .. ".local.yaml"))
-    push(file.join_path(".env." .. e .. ".local.json"))
+    push(".env." .. e .. ".yaml")
+    push(".env." .. e .. ".json")
+    push(".env." .. e .. ".local.yaml")
+    push(".env." .. e .. ".local.json")
   end
 
   return xs
@@ -110,8 +121,10 @@ function PLUGIN:BackendExecEnv(ctx)
     return {}
   end
 
-  local cwd = ctx.cwd or cmd.exec("pwd"):gsub("%s+$", "")
-  local files = candidates(cwd)
+  local files = candidates()
+  if is_log then
+    log("Loading environment from files: " .. json.encode(files))
+  end
 
   local merged = {}
   for _, f in ipairs(files) do

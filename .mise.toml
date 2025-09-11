@@ -1,7 +1,8 @@
 [tools]
 hk = "latest"
 pkl = "latest"
+yq = "latest"
 
-[settings]
-experimental = true
-npm.bun = true
+[tasks.test]
+dir = "test"
+run = "./test.sh"
