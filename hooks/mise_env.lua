@@ -52,49 +52,93 @@ local function candidates()
 end
 
 local function load_sops(p)
-  local env = {}
+  local envs = {}
 
   local ageKey = os.getenv("MISE_SOPS_AGE_KEY") or os.getenv("SOPS_AGE_KEY")
   if ageKey then
-    env.insert("SOPS_AGE_KEY", ageKey)
+    envs.SOPS_AGE_KEY = ageKey
+    log:debug("SOPS_AGE_KEY found: " .. "<redacted>")
   end
   local ageKeyFile = os.getenv("MISE_SOPS_AGE_KEY_FILE") or os.getenv("SOPS_AGE_KEY_FILE")
   if ageKeyFile then
-    env.insert("SOPS_AGE_KEY_FILE", ageKeyFile)
+    envs.SOPS_AGE_KEY_FILE = ageKeyFile
+    log:debug("SOPS_AGE_KEY_FILE found: " .. ageKeyFile)
   end
   local ok, out = pcall(cmd.exec, ("sops decrypt --output-type json %q"):format(p), {
-    env = env,
+    env = envs,
   })
-  if ok then
-    if out and #out > 0 then
-      return out
-    end
+  if ok and out and #out > 0 then
+    return out
   else
     error(out)
   end
 end
 
-local function load_as_json(p)
-  local jsonOut = load_sops(p)
-  if jsonOut == nil then
-    if p:match("%.ya?ml$") then
-      local ok2, out2 = pcall(cmd.exec, ("yq -o json %q"):format(p))
-      if ok2 and out2 and #out2 > 0 then
-        jsonOut = out2
+local function load_error(message, strict)
+  if strict then
+    error(message)
+  else
+    log:error(message)
+  end
+end
+
+local function load_as_json(p, strict)
+  local format
+  if string.lower(p):match("%.ya?ml$") then
+    format = "yaml"
+  elseif string.lower(p):match("%.json$") then
+    format = "json"
+  else
+    load_error("dotenv-sops: Not supported format: " .. p, strict)
+    return
+  end
+  log:debug("format=" .. format)
+
+  -- Read dotenv file
+  local f = io.open(p, "r")
+  if not f then
+    load_error("dotenv-sops: Failed to read: " .. p, strict)
+    return
+  end
+  local raw = f:read("*all")
+  f:close()
+
+  -- Detect sops metadata
+  local hasSopsMetadata = false
+  if format == "yaml" then
+    hasSopsMetadata = string.find(raw, "\nsops:\n") ~= nil
+  elseif format == "json" then
+    hasSopsMetadata = string.find(raw, '"sops":') ~= nil
+  else
+    assert(false, "Unreachable")
+  end
+  log:debug("sops metadata=" .. tostring(hasSopsMetadata))
+
+  local jsonRaw
+  if hasSopsMetadata then
+    jsonRaw = load_sops(p)
+  else
+    if format == "yaml" then
+      local ok2, out = pcall(cmd.exec, ("yq -o json %q"):format(p))
+      if ok2 and out and #out > 0 then
+        jsonRaw = out
+      else
+        load_error("dotenv-sops: " .. out, strict)
+        return
       end
-    elseif p:match("%.json$") then
-      local okr, r = pcall(file.read, p)
-      if okr and r and #r > 0 then
-        jsonOut = r
-      end
+    elseif format == "json" then
+      jsonRaw = raw
     else
-      error("Not supported format: " .. p)
+      assert(false, "Unreachable")
     end
   end
 
-  local okj, decoded = pcall(json.decode, jsonOut)
+  local okj, decoded = pcall(json.decode, jsonRaw)
   if okj then
     return decoded
+  else
+    load_error("dotenv-pass: Failed to decode json: " .. p, strict)
+    return
   end
 end
 
@@ -120,12 +164,13 @@ function PLUGIN:MiseEnv(ctx)
   local env_expansion = not (ctx.options and ctx.options.env == false)
   local command_expansion = ctx.options and ctx.options.command == true
   local nested_sep = ctx.options and ctx.options.sep or "_"
+  local strict = ctx.options and ctx.options.strict == true
 
   local files = candidates()
 
   local merged = {}
   for _, f in ipairs(files) do
-    local obj = load_as_json(f)
+    local obj = load_as_json(f, strict)
     local kv = flatten_kv(obj, nil, nil, nested_sep)
     for k, v in pairs(kv) do
       merged[k] = expand(v, merged, { cwd = cwd, command = command_expansion, env = env_expansion })

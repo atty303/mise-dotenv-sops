@@ -1,5 +1,5 @@
 [env]
-#_.dotenv-sops = { log = "debug" }
+_.dotenv-sops = { log = "debug" }
 
 [tasks.keygen]
 run = "age-keygen -o key.txt"
