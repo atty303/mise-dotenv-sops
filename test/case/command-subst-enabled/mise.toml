@@ -1,2 +1,2 @@
 [env]
-_.dotenv-sops = { log = "debug", command = true }
+_.dotenv-sops = { log = "debug", command = true, env = false }

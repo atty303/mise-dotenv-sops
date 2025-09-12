@@ -125,7 +125,7 @@ local function load_as_json(p, strict)
       if ok2 and out and #out > 0 then
         jsonRaw = out
       else
-        load_error("dotenv-sops: " .. out, strict)
+        load_error("dotenv-sops: " .. tostring(out), strict)
         return
       end
     elseif format == "json" then

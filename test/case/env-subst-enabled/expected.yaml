@@ -1,0 +1,6 @@
+name: Env expansion enabled by default, supports ${VAR}, and \$ escape
+expected:
+  KEY1: outer
+  KEY2: outer
+  PRICE: "$5"
+  LITERAL: "${OUTER_ENV}"
