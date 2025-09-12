@@ -1,10 +1,10 @@
-import { parse as parseYaml } from "@std/yaml";
-import { dirname, fromFileUrl, join, relative } from "@std/path";
-import { expandGlob } from "@std/fs";
+import * as fs from "@std/fs";
+import * as yaml from "@std/yaml";
+import * as path from "@std/path";
 import $ from "@david/dax";
 import * as z from "zod";
 
-const here = dirname(fromFileUrl(import.meta.url));
+const here = path.dirname(path.fromFileUrl(import.meta.url));
 
 // Types for expected.yaml
 const CaseSpecSchema = z.object({
@@ -21,40 +21,35 @@ const CaseSpecSchema = z.object({
 });
 
 async function main() {
-  await $`mise plugin link dotenv-sops ${dirname(here)} --force`;
+  await $`mise plugin link dotenv-sops ${path.dirname(here)} --force`;
 
   let pass = 0;
   let fail = 0;
 
   try {
     // Iterate over patterns: test/*/*/expected.yaml
-    const pattern = join(here, "*", "*", "expected.yaml");
-    for await (const entry of expandGlob(pattern, { includeDirs: false })) {
+    const pattern = path.join(here, "*", "*", "expected.yaml");
+    for await (const entry of fs.expandGlob(pattern, { includeDirs: false })) {
       const caseYamlPath = entry.path;
-      const caseDir = dirname(caseYamlPath);
+      const caseDir = path.dirname(caseYamlPath);
 
       // Determine name
-      const parentDir = dirname(caseDir);
-      const name = `${relative(here, parentDir).replace(/\\/g, "/")}/${
-        relative(parentDir, caseDir).replace(/\\/g, "/")
+      const parentDir = path.dirname(caseDir);
+      const name = `${path.relative(here, parentDir)}/${
+        path.relative(parentDir, caseDir)
       }`;
 
       // Read YAML
       const yamlText = await Deno.readTextFile(caseYamlPath);
-      const parsed = parseYaml(yamlText);
+      const parsed = yaml.parse(yamlText);
       const spec = CaseSpecSchema.parse(parsed);
 
-      const caseDesc = spec.name ?? "";
-      if (caseDesc) {
-        console.log(`==> CASE: ${name} - ${caseDesc}`);
-      } else {
-        console.log(`==> CASE: ${name}`);
-      }
+      console.log(`==> CASE: ${name} - ${spec.name}`);
 
       const readKey = async () => {
         if (spec.sops?.key?.file) {
           // Read key file content, strip comment lines starting with '#'
-          const keyFilePath = join(caseDir, spec.sops.key.file);
+          const keyFilePath = path.join(caseDir, spec.sops.key.file);
           const keyContentRaw = await Deno.readTextFile(keyFilePath);
           const filtered = keyContentRaw
             .split(/\r?\n/)
@@ -74,7 +69,14 @@ async function main() {
         ...(spec.mise_env ? { MISE_ENV: spec.mise_env } : {}),
         ...(await readKey()),
         ...(spec.sops?.key_file
-          ? { MISE_SOPS_AGE_KEY_FILE: spec.sops.key_file }
+          ? {
+            MISE_SOPS_AGE_KEY_FILE: (() => {
+              const relPath = Deno.build.os === "windows"
+                ? spec.sops.key_file.replace(/\//g, "\\")
+                : spec.sops.key_file;
+              return path.join(caseDir, relPath);
+            })(),
+          }
           : {}),
       };
 
@@ -85,7 +87,6 @@ async function main() {
       if (result.code !== 0) {
         console.log("  [FAIL] mise env -J failed");
         fail++;
-        // Print doctor
         await $`mise doctor`.cwd(caseDir).env(testEnv).noThrow();
         continue;
       }
@@ -93,33 +94,31 @@ async function main() {
       const json: Record<string, unknown> = result.stdoutJson;
 
       // Compare expected keys
-      let mismatches = 0;
+      let mismatches = false;
       const expected = spec.expected ?? {};
       for (const key of Object.keys(expected)) {
         const expVal = String(expected[key] ?? "");
-        const gotVal = json[key] === undefined || json[key] === null
-          ? ""
-          : String(json[key]);
+        const gotVal = json[key] == null ? "" : String(json[key]);
         if (gotVal !== expVal) {
           console.log(
             `  [MISMATCH] ${key}: got='${gotVal}' expected='${expVal}'`,
           );
-          mismatches = 1;
+          mismatches = true;
         }
       }
 
       // Verify missing keys
       for (const key of spec.missing ?? []) {
         const gotVal = json[key];
-        if (gotVal !== undefined && gotVal !== null && String(gotVal) !== "") {
+        if (gotVal != null && String(gotVal) !== "") {
           console.log(
             `  [MISMATCH] ${key}: should not exist but got='${String(gotVal)}'`,
           );
-          mismatches = 1;
+          mismatches = true;
         }
       }
 
-      if (mismatches === 0) {
+      if (!mismatches) {
         console.log("  [OK]");
         pass++;
       } else {
