@@ -113,6 +113,8 @@ end
 function PLUGIN:MiseEnv(ctx)
   log:set_level(ctx.options.log)
 
+  local command_expansion = ctx.options and ctx.options.command and true or false
+
   local files = candidates()
 
   local merged = {}
@@ -120,7 +122,7 @@ function PLUGIN:MiseEnv(ctx)
     local obj = load_as_json(f)
     local kv = flatten_kv(obj)
     for k, v in pairs(kv) do
-      merged[k] = expand(v, merged, { cwd = cwd })
+      merged[k] = expand(v, merged, { cwd = cwd, command = command_expansion })
     end
   end
 

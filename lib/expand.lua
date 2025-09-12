@@ -23,6 +23,9 @@ local function expand(input, envtbl, options)
 
   -- $(command)
   s = s:gsub("%$%b()", function(m)
+    if options.command == false then
+      return m
+    end
     local inner = m:match("^%$%((.*)%)$") or ""
     inner = inner:gsub("\\%$", ESC)
     inner = inner:gsub("%${([A-Za-z_][A-Za-z0-9_]*)}", function(n)
