@@ -19,13 +19,17 @@ jobs:
           github_token: ${{ github.token }}
 
       - name: Activate mise
-        run: echo 'eval "$(mise activate bash)"' >> "$BASH_ENV"
+        run: |
+          # shellcheck disable=SC2016
+          echo 'eval "$(mise activate bash)"' >> "$BASH_ENV"
+          . "$BASH_ENV"
+          mise doctor
 
       - name: Run Checks
-        run: mise doctor; hk check --all
+        run: hk check --all
 
       - name: Run Tests
-        run: mise task info test && mise run test || true
+        run: if mise task info test; then mise run test; fi
 
       - name: Semantic Release
         if: github.event_name == 'push'

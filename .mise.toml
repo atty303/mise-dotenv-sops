@@ -12,5 +12,5 @@ run = "./test.sh"
 description = "Prepare for release (Run from GitHub Actions)"
 run = [
   """sed -E "s/(version = \\")[^\\"]*(\\")/\\\\1{{option(name='version')}}\\\\2/" metadata.lua > tmp.lua && mv tmp.lua metadata.lua""",
-  "zip dotenv-sops-v{{option(name='version')}}.zip *.lua hooks/*.lua"
+  "zip dotenv-sops-v{{option(name='version')}}.zip *.lua hooks/*.lua",
 ]
