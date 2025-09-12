@@ -22,6 +22,7 @@ jobs:
         run: |
           # shellcheck disable=SC2016
           echo 'eval "$(mise activate bash)"' >> "$BASH_ENV"
+          # shellcheck disable=SC1090
           . "$BASH_ENV"
           mise doctor
 
