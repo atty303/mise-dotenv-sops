@@ -12,5 +12,5 @@ env = true
 sep = "_"
 # stop on failure; when false, continue and log errors (default: true)
 strict = true
-# use lua-yaml faster but limited parser instead of yq complete parser (default: true)
-lua_yaml = true
+# use faster but subset parser instead of yq complete parser (default: false)
+yq = true

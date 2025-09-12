@@ -1,6 +1,6 @@
 local cmd = require("cmd")
 local json = require("json")
-local yaml = require("vendor/lua-yaml/yaml")
+local tinyyaml = require("vendor/lua-tinyyaml/tinyyaml")
 local log = require("lib/log")
 local expand = require("lib/expand").expand
 
@@ -93,7 +93,30 @@ local function load_sops(p, strict)
   end
 end
 
-local function load_as_json(p, strict, lua_yaml)
+local function decode_yaml(p, raw, strict, yq)
+  if not yq then
+    local out = tinyyaml.parse(raw)
+    log:debug("dotenv-sops: YAML decoded with lua-tinyyaml: " .. type(out))
+    log:debug(out)
+    if out ~= nil then
+      return out
+    else
+      log:warning("dotenv-sops: Failed to decode YAML with lua-tinyyaml, fallback to yq: " .. p)
+    end
+  end
+
+  local ok, out = pcall(cmd.exec, ("yq -o json %q"):format(p))
+  if ok and out and #out > 0 then
+    log:debug("dotenv-sops: YAML decoded with yq: " .. type(out))
+    log:debug(out)
+    return json.decode(out)
+  else
+    load_error("dotenv-sops: Failed decode YAML with yq: " .. p, strict)
+    return
+  end
+end
+
+local function load_as_json(p, strict, yq)
   local format
   if string.lower(p):match("%.ya?ml$") then
     format = "yaml"
@@ -112,56 +135,40 @@ local function load_as_json(p, strict, lua_yaml)
     return
   end
 
+  -- parse to table
+  local decodedRaw
+  if format == "yaml" then
+    decodedRaw = decode_yaml(p, raw, strict, yq)
+    if decodedRaw == nil then
+      return
+    end
+  else
+    local ok, decoded = pcall(json.decode, raw)
+    if ok then
+      decodedRaw = decoded
+    else
+      load_error("dotenv-pass: Failed to decode json: " .. p, strict)
+      return
+    end
+  end
+
   -- Detect sops metadata
   local hasSopsMetadata = false
-  if format == "yaml" then
-    -- Dirty impl maybe false positive
-    hasSopsMetadata = string.find(raw, "\nsops:\n") ~= nil
-  elseif format == "json" then
-    -- Dirty impl maybe false positive
-    hasSopsMetadata = string.find(raw, '"sops":') ~= nil
+  if format == "json" or format == "yaml" then
+    hasSopsMetadata = type(decodedRaw.sops) == "table"
   else
     assert(false, "Unreachable")
   end
   log:debug("sops metadata=" .. tostring(hasSopsMetadata))
 
-  local jsonRaw
   if hasSopsMetadata then
-    jsonRaw = load_sops(p, strict)
-  else
-    if format == "yaml" then
-      if lua_yaml then
-        local out = yaml.eval(raw)
-        log:debug("dotenv-sops: YAML decoded with lua-yaml: " .. type(out))
-        log:debug(out)
-        if out ~= nil then
-          return out
-        else
-          log:warning("dotenv-sops: Failed to decode YAML with lua-yaml, fallback to yq: " .. p)
-        end
-      end
-      local ok, out = pcall(cmd.exec, ("yq -o json %q"):format(p))
-      if ok and out and #out > 0 then
-        log:debug("dotenv-sops: YAML decoded with yq: " .. type(out))
-        log:debug(out)
-        jsonRaw = out
-      else
-        load_error("dotenv-sops: Failed decode YAML with yq: " .. p, strict)
-        return
-      end
-    elseif format == "json" then
-      jsonRaw = raw
-    else
-      assert(false, "Unreachable")
+    local sopsJson = load_sops(p, strict)
+    if sopsJson == nil then
+      return
     end
-  end
-
-  local okj, decoded = pcall(json.decode, jsonRaw)
-  if okj then
-    return decoded
+    return json.decode(sopsJson)
   else
-    load_error("dotenv-pass: Failed to decode json: " .. p, strict)
-    return
+    return decodedRaw
   end
 end
 
@@ -190,7 +197,7 @@ function PLUGIN:MiseEnv(ctx)
   local command_subst = ctx.options and ctx.options.command == true
   local nested_sep = ctx.options and ctx.options.sep or "_"
   local strict = not (ctx.options and ctx.options.strict == false)
-  local lua_yaml = not (ctx.options and ctx.options.strict == false)
+  local yq = ctx.options and ctx.options.yq == true
   log:debug(
     "options: { env="
       .. tostring(env_subst)
@@ -200,8 +207,8 @@ function PLUGIN:MiseEnv(ctx)
       .. nested_sep
       .. '", strict='
       .. tostring(strict)
-      .. '", lua_yaml='
-      .. tostring(lua_yaml)
+      .. '", yq='
+      .. tostring(yq)
       .. " }"
   )
 
@@ -209,7 +216,7 @@ function PLUGIN:MiseEnv(ctx)
 
   local merged = {}
   for _, f in ipairs(files) do
-    local obj = load_as_json(f, strict, lua_yaml)
+    local obj = load_as_json(f, strict, yq)
     local kv = flatten_kv(obj, nil, nil, nested_sep)
     for k, v in pairs(kv) do
       if v ~= nil then
