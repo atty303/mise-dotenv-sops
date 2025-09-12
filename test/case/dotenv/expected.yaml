@@ -1,0 +1,13 @@
+name: dotenv file escaping is parsed (no variable expansion)
+expected:
+  DQ: |-
+    line1
+    line2	Tabbed\backslash"quote's
+  SQ: |-
+    line1
+    line2	Tabbed\backslash"quote's
+  UNQUOTED: |-
+    foo
+    bar baz
+  EMPTY: ""
+  SPACES: "  surrounded by spaces  "

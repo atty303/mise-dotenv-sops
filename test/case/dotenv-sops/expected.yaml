@@ -1,0 +1,6 @@
+name: dotenv file decryption
+sops:
+  key_file: ../../age-key.txt
+expected:
+  PLAINTEXT: plain
+  ENCRYPTED_enc: secret

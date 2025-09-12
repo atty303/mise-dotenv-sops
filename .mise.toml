@@ -8,7 +8,7 @@ deno = "latest"
 
 [tasks.test]
 dir = "test"
-run = "deno run -A test.ts"
+run = "deno test -A"
 
 [tasks.keygen]
 description = "Generate age key for test"

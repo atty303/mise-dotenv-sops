@@ -1,9 +1,11 @@
 local cmd = require("cmd")
+local json = require("json")
 local log = require("lib/log")
 local utils = require("lib/utils")
 local expand = require("lib/expand").expand
 local parse_yaml = require("lib/parse/yaml").parse
 local parse_json = require("lib/parse/json").parse
+local parse_dotenv = require("lib/parse/dotenv").parse
 
 local FORMAT = {
   yaml = "yaml",
@@ -55,23 +57,20 @@ local function load_dotenv(filename, options)
 
   -- parse to table (encrypted)
   local raw_table
+  local sops_metadata = false
   if format == FORMAT.yaml then
     raw_table = parse_yaml(filename, raw_data, options)
+    sops_metadata = type(raw_table.sops) == "table"
   elseif format == FORMAT.json then
     raw_table = parse_json(raw_data)
+    sops_metadata = type(raw_table.sops) == "table"
+  elseif format == FORMAT.dotenv then
+    raw_table = parse_dotenv(raw_data)
+    sops_metadata = string.match(raw_data, "\nsops_version=") ~= nil
   else
     error("Unsupported file format: " .. format)
   end
   log:debug("raw_table: " .. utils.dump(raw_table))
-
-  -- detect sops metadata
-  local sops_metadata = false
-  if format == FORMAT.yaml or format == FORMAT.json then
-    sops_metadata = type(raw_table.sops) == "table"
-  else
-    assert(false, "Unreachable")
-  end
-  log:debug("sops metadata: " .. tostring(sops_metadata))
 
   if sops_metadata then
     local sops_json = decrypt_sops(filename)
@@ -110,17 +109,19 @@ local function candidates()
     end
   end
 
-  push(".env.yaml")
-  push(".env.json")
-  push(".env.local.yaml")
-  push(".env.local.json")
+  function push_ext(p)
+    push(p)
+    push(p .. ".json")
+    push(p .. ".yaml")
+  end
+
+  push_ext(".env")
+  push_ext(".env.local")
 
   local envs = utils.split_csv(os.getenv("MISE_ENV"))
   for _, e in ipairs(envs) do
-    push(".env." .. e .. ".yaml")
-    push(".env." .. e .. ".json")
-    push(".env." .. e .. ".local.yaml")
-    push(".env." .. e .. ".local.json")
+    push_ext(".env." .. e)
+    push_ext(".env." .. e .. ".local")
   end
 
   return { found = xs, missing = missing }
@@ -141,7 +142,8 @@ function PLUGIN:MiseEnv(ctx)
   log:debug(utils.dump(options))
 
   local c = candidates()
-  log:info("discovered .env: found=" .. utils.dump(c.found) .. ", missing=" .. utils.dump(c.missing))
+  log:info("discovered .env: " .. json.encode(c.found))
+  log:debug("missing .env: " .. json.encode(c.missing))
 
   local merged = {}
   for _, f in ipairs(c.found) do
