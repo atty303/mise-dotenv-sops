@@ -17,7 +17,7 @@ fail=0
 for case_yaml in "$here"/*/*/expected.yaml; do
   case_dir=$(dirname "$case_yaml")
   [ -d "$case_dir" ] || continue
-  name="$(basename $(dirname "$case_dir"))/$(basename "$case_dir")"
+  name="$(basename "$(dirname "$case_dir")")/$(basename "$case_dir")"
   echo "==> CASE: $name"
 
   pushd "$case_dir" >/dev/null
