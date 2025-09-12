@@ -42,8 +42,8 @@ A full example is available in [example/complete](./example/complete).
 ## Requirements
 
 - [`mise`](https://mise.jdx.dev/)
-- `mise use yq` (for YAML → JSON conversion when reading plain YAML)
 - `mise use sops` (only when decrypting encrypted files)
+- `mise use yq` (reading plain YAML when `lua_yaml = false`)
 
 ## Usage
 
@@ -61,6 +61,8 @@ env = true
 sep = "_"
 # stop on failure; when false, continue and log errors (default: true)
 strict = true
+# use lua-yaml faster but limited parser instead of yq complete parser (default: true)
+lua_yaml = true
 ```
 
 ### SOPS decryption
@@ -113,6 +115,8 @@ existing files are read in this order and merged; later entries win.
 - `mise env --env NAME` doesn’t load variables from `.env.NAME.yaml`
   - The `--env` global option only affects `mise.toml` loading; it doesn’t
     affect plugins. Use `MISE_ENV=NAME mise env`.
+- My YAML file is not parsed correctly
+  - Use `lua_yaml = false` to use `yq` instead of `lua-yaml`.
 
 ## Security notes
 

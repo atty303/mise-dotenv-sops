@@ -1,3 +1,18 @@
+local function dump(o)
+  if type(o) == "table" then
+    local s = "{ "
+    for k, v in pairs(o) do
+      if type(k) ~= "number" then
+        k = '"' .. k .. '"'
+      end
+      s = s .. "[" .. k .. "] = " .. dump(v) .. ","
+    end
+    return s .. "} "
+  else
+    return tostring(o)
+  end
+end
+
 local M = {}
 
 M.level = 4
@@ -23,25 +38,25 @@ local colors = {
 
 function M:debug(message)
   if self.level == 0 then
-    io.stderr:write(colors["debug"] .. "[sops-dotenv DEBUG] " .. tostring(message) .. colors["reset"] .. "\n")
+    io.stderr:write(colors["debug"] .. "[sops-dotenv DEBUG] " .. dump(message) .. colors["reset"] .. "\n")
   end
 end
 
 function M:info(message)
   if self.level <= 1 then
-    io.stderr:write(colors["info"] .. "[sops-dotenv INFO] " .. tostring(message) .. colors["reset"] .. "\n")
+    io.stderr:write(colors["info"] .. "[sops-dotenv INFO] " .. dump(message) .. colors["reset"] .. "\n")
   end
 end
 
 function M:warning(message)
   if self.level <= 2 then
-    io.stderr:write(colors["warn"] .. "[sops-dotenv WARNING] " .. tostring(message) .. colors["reset"] .. "\n")
+    io.stderr:write(colors["warn"] .. "[sops-dotenv WARNING] " .. dump(message) .. colors["reset"] .. "\n")
   end
 end
 
 function M:error(message)
   if self.level <= 3 then
-    io.stderr:write(colors["error"] .. "[sops-dotenv ERROR] " .. tostring(message) .. colors["reset"] .. "\n")
+    io.stderr:write(colors["error"] .. "[sops-dotenv ERROR] " .. dump(message) .. colors["reset"] .. "\n")
   end
 end
 

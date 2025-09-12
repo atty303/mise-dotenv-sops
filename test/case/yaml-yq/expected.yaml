@@ -1,0 +1,9 @@
+name: Basic environment variables
+expected:
+  NUMBER: "1"
+  STRING: foo
+  BOOL: "true"
+  MULTILINE: |
+    1
+    2
+    3

@@ -65,6 +65,7 @@ jobs:
 
       - name: Run tests (posix)
         if: runner.os != 'Windows'
+        shell: bash
         run: |
           eval "$(mise activate bash)"
 
@@ -76,6 +77,7 @@ jobs:
 
       - name: Run tests (windows)
         if: runner.os == 'Windows'
+        shell: pwsh
         run: |
           $shimPath = "$env:USERPROFILE\AppData\Local\mise\shims"
           $currentPath = [Environment]::GetEnvironmentVariable('Path', 'User')
