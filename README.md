@@ -1,137 +1,140 @@
 # mise-dotenv-sops
 
-This plugin adds dotenv-like functionality to Mise.
+Load `.env` values from YAML/JSON with optional SOPS decryption, variable
+expansion (`$VAR`) and command substitution (`$(cmd)`) — directly from Mise.
 
-Load environment variables from `.env.{yaml,json}` in the `mise.toml`.
-If needed, decrypt with SOPS and
-support shell-like expansions in values: `$VAR` and `$(command)`.
+[![Build](https://github.com/atty303/mise-dotenv-sops/actions/workflows/build.yaml/badge.svg?event=push)](https://github.com/atty303/mise-dotenv-sops/actions/workflows/build.yaml)
+[![MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/atty303/mise-dotenv-sops/blob/main/LICENSE)
+
+---
+
+- Cleanly loads environment variables from `.env.{yaml,json}` files in your
+  project.
+- Decrypts SOPS-encrypted files when needed.
+- Supports `$VAR` expansion and `$(command)` substitution.
+- Respects ordered `MISE_ENV` like `stg,prod` with last-one-wins merging.
+
+## Quickstart
+
+```bash
+# install the plugin (once per machine)
+mise plugin install dotenv-sops https://github.com/atty303/mise-dotenv-sops.git
+
+# in your project
+mise set "_.dotenv-sops="
+
+# optionally set SOPS keys (when using encrypted files)
+# export MISE_SOPS_AGE_KEY='AGE-SECRET-KEY-...'
+# or set path
+# export MISE_SOPS_AGE_KEY_FILE=path/to/key.txt
+
+# show effective environment
+mise env
+```
+
+A full example is available in [example/complete](./example/complete).
 
 ## Features
 
-- YAML/JSON files can be loaded.
-- Mise environment set by `MISE_ENV` (comma-separated allowed, e.g. `stg,prod`)
-  is supported.
-- Environment variables can be expanded.
-- Command substitution is supported.
-- Nested keys are flattened with a separator.
-- SOPS is supported.
+- Load YAML and JSON `.env` files
+- `MISE_ENV` supports comma-separated ordered environments (e.g. `stg,prod`)
+- Variable expansion: `$VAR`
+- Command substitution: `$(command)`
+- Flatten nested keys using a configurable separator
+- SOPS-aware: auto-decrypt if sops metadata is present
 
 ## Requirements
 
-- mise
-- yq (for YAML → JSON conversion)
-- sops (only when decrypting encrypted .env files)
+- [mise](https://mise.jdx.dev/)
+- `mise use yq` (for YAML → JSON conversion when reading plain YAML)
+- `mise use sops` (only when decrypting encrypted files)
 
-## Install (per project)
+## Usage
 
-1. Configure your `mise.toml` using [example/complete](./example/complete) as a
-   reference.
-2. Install the plugin: `mise plugin install dotenv-sops`
-3. If needed, set SOPS keys via environment variables:
-
-   - `MISE_SOPS_AGE_KEY` or `SOPS_AGE_KEY`: Age private key used for SOPS secret
-     decryption.
-   - `MISE_SOPS_AGE_KEY_FILE` or `SOPS_AGE_KEY_FILE`: Path to the Age private key
-     file used for SOPS secret decryption.
-
-4. Mise loads automatically during activation. To inspect manually `mise env` to
-   see the current effective environment
-
-## Configuration (optional)
-
-You can toggle behavior in the `[env]` section of `.mise.toml`.
-
-Defaults:
+Minimal `mise.toml` (see example/complete for a full version):
 
 ```toml
 [env._.dotenv-sops]
+# log level: "debug" | "info" | "warn" | "error" | "off" (default: "off")
 log = "off"
+# allow $(...) command substitution (default: false)
 command = false
+# allow $VAR expansion (default: true)
 env = true
+# separator for flattening nested keys (default: "_")
 sep = "_"
+# stop on failure; when false, continue and log errors (default: true)
 strict = true
 ```
 
-- log: `debug` | `info` | `warn` | `error` | `off`
-- command: enable `$(...)` command substitution when `true` (default: false)
-- env: disable `$VAR` expansion when `false` (default: true)
-- sep: separator for flattening nested keys (default: `_`)
-- strict: when `false`, continues on load errors and only logs them (default:
-  true = stop on failure)
+Then run `mise env` (optionally with `MISE_ENV`).
 
-Tips
+Example:
 
-- `MISE_ENV` accepts an ordered, comma-separated list (e.g.
-  `MISE_ENV=stg,prod`). Only existing files are loaded; the last one wins.
-- If YAML/JSON contains SOPS metadata (yaml: `sops:`, json: `"sops":`),
-  decryption is attempted automatically. Without it, YAML is converted to JSON
-  with yq; JSON is read as-is.
+```bash
+MISE_ENV="local,stg" mise env --dotenv
+```
 
-## FAQ
+Example output:
 
-- Files not found or nothing loaded
-  - Only the project root is scanned. Check file names and extensions like
-    `.env.yaml`.
-- Can I reference outer environment variables in expansions?
-  - Yes. Also, later values in the same file can reference earlier ones.
-- Is command substitution risky?
-  - It is disabled by default.
-- `mise env --env NAME` doesn't load variables from `.env.NAME.yaml`
-  - `--env` global option only affects `mise.toml` loading, it doesn't affect
-    plugins. Use `MISE_ENV=NAME mise env`.
+```dotenv
+YAML_URL=http://localhost:3000
+JSON_URL=http://localhost:8080
+OVERRIDE_VAR=You can override var defined at .env.yaml!
+```
 
 ## File loading order
 
-`MISE_ENV=ENV1,ENV2` reads existing files in this order and merges them; later
-entries win.
+When `MISE_ENV=ENV1,ENV2`, existing files are read in this order and merged;
+later entries win.
 
-- `.env.yaml`, `.env.json`
-- `.env.local.yaml`, `.env.local.json`
-- `.env.<ENV1>.yaml`, `.env.<ENV1>.json`
-- `.env.<ENV1>.local.yaml`, `.env.<ENV1>.local.json`
-- `.env.<ENV2>.yaml`, `.env.<ENV2>.json`
-- `.env.<ENV2>.local.yaml`, `.env.<ENV2>.local.json`
+- `.env.{yaml,json}`
+- `.env.local.{yaml,json}`
+- `.env.<ENV1>.{yaml,json}`
+- `.env.<ENV1>.local.{yaml,json}`
+- `.env.<ENV2>.{yaml,json}`
+- `.env.<ENV2>.local.{yaml,json}`
+
+## Tips & FAQ
+
+- Nothing loaded?
+  - Turn on debug logs to see what’s happening: set `log = "debug"` in your
+    `mise.toml`, then run `mise env` to view file discovery, decryption, and
+    resolving steps.
+- Can I reference outer environment variables in expansions?
+  - Yes. Later values in the same file can reference earlier ones, too.
+- Is command substitution risky?
+  - It is disabled by default. Enable only in trusted projects.
+- `mise env --env NAME` doesn’t load variables from `.env.NAME.yaml`
+  - The `--env` global option only affects `mise.toml` loading; it doesn’t
+    affect plugins. Use `MISE_ENV=NAME mise env`.
+
+## Security notes
+
+- Keep `command = false` unless you fully trust the repository.
+- Review `.env.*` files for unintended secrets before committing.
 
 ## Development
 
-### Local development
-
-You can link the plugin locally:
+Local link plugin for development:
 
 ```bash
 mise plugin link dotenv-sops . --force
 ```
 
-### Tests
+Run tests:
 
-Run `mise run test`.
+```bash
+mise run test
+```
 
-How it works:
+How tests work:
 
-- Compares `mise env -J` output with each case's `expected.yaml`.
+- Compare `mise env -J` output with each case’s `expected.yaml`.
 - SOPS keys are set temporarily according to `expected.yaml` using
   `MISE_SOPS_AGE_KEY` / `MISE_SOPS_AGE_KEY_FILE`.
 
-## Motivation
-
-```toml
-[env]
-_.file = ["{{cwd}}/.env", "{{cwd}}/.env.yaml", "{{cwd}}/.env.local.yaml"]
-```
-
-By placing the above setting at the top level, you can simulate dotenv loading
-with Mise’s built-in features, but some capabilities were missing.
-
-- Variable substitution is not performed when reading YAML or JSON.
-- Only the dotenv format processed by dotenvy performs variable substitution.
-
-The built-in SOPS integration only supports JSON, YAML, or TOML files.
-In other words, Mise does not support variable substitution for encrypted files.
-
-This plugin focuses on enabling variable substitution in YAML, where SOPS
-supports partial encryption via comments.
-
-## TODO
+## Roadmap
 
 - [ ] Import another dotenv file from dotenv files
 - [ ] Use cache for speed optimization
