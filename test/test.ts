@@ -1,68 +1,28 @@
-// Deno script to replicate test.sh behavior using Windows-friendly commands
-// Usage: deno run -A test/test.ts
-
 import { parse as parseYaml } from "@std/yaml";
 import { dirname, fromFileUrl, join, relative } from "@std/path";
 import { expandGlob } from "@std/fs";
 import $ from "@david/dax";
+import * as z from "zod";
 
-// Utilities
 const here = dirname(fromFileUrl(import.meta.url));
-const repo = dirname(here);
-
-// Graceful uninstall on exit
-let linked = false;
-async function setup() {
-  // Link plugin under test
-  await $`mise plugin link dotenv-sops ${repo} --force`;
-  linked = true;
-}
-
-async function cleanup() {
-  if (linked) {
-    await $`mise plugin uninstall dotenv-sops`.noThrow();
-  }
-}
 
 // Types for expected.yaml
-interface CaseSpec {
-  name?: string;
-  expected?: Record<string, string>;
-  missing?: string[];
-  mise_env?: string;
-  sops?: {
-    key?: { file?: string };
-    key_file?: string;
-  };
-}
-
-function normalizeCaseSpec(obj: unknown): CaseSpec {
-  if (!obj || typeof obj !== "object") return {};
-  const o = obj as Record<string, unknown>;
-  const spec: CaseSpec = {};
-  if (typeof o.name === "string") spec.name = o.name;
-  if (o.expected && typeof o.expected === "object") {
-    spec.expected = o.expected as Record<string, string>;
-  }
-  if (Array.isArray(o.missing)) spec.missing = o.missing as string[];
-  if (typeof o.mise_env === "string") spec.mise_env = o.mise_env;
-  if (o.sops && typeof o.sops === "object") {
-    const sops = o.sops as Record<string, unknown>;
-    spec.sops = {};
-    if (sops.key && typeof sops.key === "object") {
-      const key = sops.key as Record<string, unknown>;
-      spec.sops!.key = {};
-      if (typeof key.file === "string") spec.sops!.key!.file = key.file;
-    }
-    if (typeof sops.key_file === "string") {
-      spec.sops!.key_file = sops.key_file as string;
-    }
-  }
-  return spec;
-}
+const CaseSpecSchema = z.object({
+  name: z.string().optional(),
+  expected: z.record(z.string(), z.string()).optional(),
+  missing: z.array(z.string()).optional(),
+  mise_env: z.string().optional(),
+  sops: z.object({
+    key: z.object({
+      file: z.string().optional(),
+    }).optional(),
+    key_file: z.string().optional(),
+  }).optional(),
+});
 
 async function main() {
-  await setup();
+  await $`mise plugin link dotenv-sops ${dirname(here)} --force`;
+
   let pass = 0;
   let fail = 0;
 
@@ -82,7 +42,7 @@ async function main() {
       // Read YAML
       const yamlText = await Deno.readTextFile(caseYamlPath);
       const parsed = parseYaml(yamlText);
-      const spec = normalizeCaseSpec(parsed);
+      const spec = CaseSpecSchema.parse(parsed);
 
       const caseDesc = spec.name ?? "";
       if (caseDesc) {
@@ -175,7 +135,7 @@ async function main() {
       Deno.exit(1);
     }
   } finally {
-    await cleanup();
+    await $`mise plugin uninstall dotenv-sops`.noThrow();
   }
 }
 
