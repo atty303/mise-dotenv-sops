@@ -22,6 +22,8 @@ for case_yaml in "$here"/*/*/expected.yaml; do
 
   pushd "$case_dir" >/dev/null
 
+  mise install --yes --quiet
+
   MISE_TOOL_OPTS__LOG=1 mise env >/dev/null
 
   json="$(mise env -J)" || {
