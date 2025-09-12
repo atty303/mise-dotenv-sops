@@ -1,4 +1,5 @@
 name: Resolve local dotenv
+mise_env: ci
 expected:
   BASE: base
   BASE_LOCAL: local @local

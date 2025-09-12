@@ -1,3 +1,4 @@
 name: Resolve environments from previous dotenv files
+mise_env: ci
 expected:
   BASE: base +ci

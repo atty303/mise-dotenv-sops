@@ -1,4 +1,5 @@
-name: Resolve dotenv in the order MISE_ENV=stg,prod
+name: Resolve dotenv in the order MISE_ENV=prod,stg
+mise_env: prod,stg
 expected:
   BASE: base
   STG_NEW: stg_new

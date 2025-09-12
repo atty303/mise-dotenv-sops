@@ -29,21 +29,16 @@ for case_yaml in "$here"/*/*/expected.yaml; do
 
   pushd "$case_dir" >/dev/null
 
-  # Set MISE_ENV per case directory; if not present, unset it
-  if [[ $case_dir == *"MISE_ENV="* ]]; then
-    IFS='/' read -r -a __parts <<<"$case_dir"
-    for __p in "${__parts[@]}"; do
-      if [[ $__p == *MISE_ENV=* ]]; then
-        export MISE_ENV="${__p#*MISE_ENV=}"
-        break
-      fi
-    done
+  # Normalize expected to JSON object: { "KEY": "VAL", ... }
+  expected_json="$(yq -o json '. // {}' expected.yaml)"
+
+  # Set MISE_ENV from expected.yaml's mise_env key; if not present, unset it
+  mise_env_val="$(echo "$expected_json" | jq -r '.mise_env // empty')"
+  if [[ -n $mise_env_val ]]; then
+    export MISE_ENV="$mise_env_val"
   else
     unset MISE_ENV || true
   fi
-
-  # Normalize expected to JSON object: { "KEY": "VAL", ... }
-  expected_json="$(yq -o json '. // {}' expected.yaml)"
 
   key_ref="$(echo "$expected_json" | jq -r '.sops.key.file // empty')"
   if [[ -n $key_ref ]]; then

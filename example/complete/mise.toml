@@ -1,0 +1,8 @@
+[plugins]
+# Use latest version
+dotenv-sops = "https://github.com/atty303/mise-dotenv-sops"
+# Use minimized archive
+# dotenv-sops = "https://github.com/atty303/mise-dotenv-sops/releases/download/v1.3.0/dotenv-sops-v1.3.0.zip"
+
+[env]
+_.dotenv-sops = { log = "debug" }

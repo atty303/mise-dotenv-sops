@@ -4,3 +4,4 @@ expected:
   KEY2: outer
   PRICE: "$5"
   LITERAL: "${OUTER_ENV}"
+  UNDEFINED: ""
