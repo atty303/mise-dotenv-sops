@@ -1,13 +1,7 @@
 local cmd = require("cmd")
 local json = require("json")
-local expand = require("expand").expand
-
-local is_log = os.getenv("MISE_TOOL_OPTS__LOG") and true or false
-local function log(message)
-  if is_log then
-    io.stderr:write("[sops-dotenv] " .. message .. "\n")
-  end
-end
+local log = require("lib/log")
+local expand = require("lib/expand").expand
 
 local function exists(p)
   local f = io.open(p, "r")
@@ -34,10 +28,10 @@ local function candidates()
   local xs = {}
   local function push(p)
     if exists(p) then
-      log(p .. ": found")
+      log:info(p .. ": found")
       table.insert(xs, p)
     else
-      log(p .. ": missing")
+      log:debug(p .. ": missing")
     end
   end
 
@@ -117,10 +111,9 @@ local function flatten_kv(obj, prefix, acc, sep)
 end
 
 function PLUGIN:MiseEnv(ctx)
+  log:set_level(ctx.options.log)
+
   local files = candidates()
-  if is_log then
-    log("Loading environment from files: " .. json.encode(files))
-  end
 
   local merged = {}
   for _, f in ipairs(files) do

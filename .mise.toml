@@ -11,7 +11,7 @@ run = "./test.sh"
 [tasks."release:prepare"]
 description = "Prepare for release (Run from GitHub Actions)"
 run = [
-  """sed -E "s/(version = \\")[^\\"]*(\\")/\\\\1{{option(name='version')}}\\\\2/" metadata.lua > tmp.lua && mv tmp.lua metadata.lua""",
+  """sed -E "s/(version = \\")[^\\"]*(\\")/\\\\1{{arg(name='version')}}\\\\2/" metadata.lua > tmp.lua && mv tmp.lua metadata.lua""",
   "mkdir -p dist",
-  "zip dist/dotenv-sops-v{{option(name='version')}}.zip *.lua hooks/*.lua",
+  "zip dist/dotenv-sops-v{{arg(name='version')}}.zip *.lua hooks/*.lua",
 ]

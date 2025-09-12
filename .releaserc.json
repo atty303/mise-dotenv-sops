@@ -5,7 +5,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "mise run release:prepare --version=${nextRelease.version}"
+        "prepareCmd": "mise run release:prepare ${nextRelease.version}"
       }
     ],
     [

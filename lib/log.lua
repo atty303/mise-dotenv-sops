@@ -1,0 +1,48 @@
+local M = {}
+
+M.level = 4
+
+function M:set_level(level_name)
+  local levels = {
+    debug = 0,
+    info = 1,
+    warning = 2,
+    error = 3,
+    off = 4,
+  }
+  self.level = levels[level_name] or 4
+end
+
+local colors = {
+  reset = "\27[0m",
+  debug = "\27[90m",
+  info = "\27[36m",
+  warn = "\27[33m",
+  error = "\27[41;37m",
+}
+
+function M:debug(message)
+  if self.level == 0 then
+    io.stderr:write(colors["debug"] .. "[sops-dotenv DEBUG] " .. message .. colors["reset"] .. "\n")
+  end
+end
+
+function M:info(message)
+  if self.level <= 1 then
+    io.stderr:write(colors["info"] .. "[sops-dotenv INFO] " .. message .. colors["reset"] .. "\n")
+  end
+end
+
+function M:warning(message)
+  if self.level <= 2 then
+    io.stderr:write(colors["warn"] .. "[sops-dotenv WARNING] " .. message .. colors["reset"] .. "\n")
+  end
+end
+
+function M:error(message)
+  if self.level <= 3 then
+    io.stderr:write(colors["error"] .. "[sops-dotenv ERROR] " .. message .. colors["reset"] .. "\n")
+  end
+end
+
+return M
