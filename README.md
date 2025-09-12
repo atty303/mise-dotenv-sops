@@ -3,11 +3,13 @@
 [![Build](https://github.com/atty303/mise-dotenv-sops/actions/workflows/build.yaml/badge.svg?event=push)](https://github.com/atty303/mise-dotenv-sops/actions/workflows/build.yaml)
 [![MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/atty303/mise-dotenv-sops/blob/main/LICENSE)
 
-Load `.env` values from YAML/JSON with optional [SOPS](https://getsops.io/)
+Load `.env` values from YAML/JSON/dotenv with
+optional [SOPS](https://getsops.io/)
 decryption, variable expansion (`$VAR`) and command substitution (`$(cmd)`) —
 directly from [Mise](https://mise.jdx.dev/).
 
-- Cleanly loads environment variables from `.env.{yaml,json}` files in your
+- Cleanly loads environment variables from `.env`, `.env.yaml`, and `.env.json`
+  files in your
   project.
 - Decrypts SOPS-encrypted files when needed.
 - Supports `$VAR` expansion and `$(command)` substitution.
@@ -32,7 +34,7 @@ A full example is available in [example/complete](./example/complete).
 
 ## Features
 
-- Load YAML and JSON `.env` files
+- Load dotenv, YAML, and JSON `.env` files
 - `MISE_ENV` supports comma-separated ordered environments (e.g. `stg,prod`)
 - Variable expansion: `$VAR`
 - Command substitution: `$(command)`
@@ -95,12 +97,12 @@ See [SOPS documentation](https://getsops.io/docs/).
 Files are loaded from the current directory only. When `MISE_ENV=ENV1,ENV2`,
 existing files are read in this order and merged; later entries win.
 
-- `.env.{yaml,json}`
-- `.env.local.{yaml,json}`
-- `.env.<ENV1>.{yaml,json}`
-- `.env.<ENV1>.local.{yaml,json}`
-- `.env.<ENV2>.{yaml,json}`
-- `.env.<ENV2>.local.{yaml,json}`
+- `.env`, `.env.json`, `.env.yaml`
+- `.env.local`, `.env.local.json`, `.env.local.yaml`
+- `.env.<ENV1>`, `.env.<ENV1>.json`, `.env.<ENV1>.yaml`
+- `.env.<ENV1>.local`, `.env.<ENV1>.local.json`, `.env.<ENV1>.local.yaml`
+- `.env.<ENV2>`, `.env.<ENV2>.json`, `.env.<ENV2>.yaml`
+- `.env.<ENV2>.local`, `.env.<ENV2>.local.json`, `.env.<ENV2>.local.yaml`
 
 ## Tips & FAQ
 
@@ -147,4 +149,4 @@ How tests work:
 
 - [ ] Import another dotenv file from dotenv files
 - [ ] Use cache for speed optimization
-- [ ] Support TOML, INI, dotenv formats
+- [ ] Support TOML and INI formats
