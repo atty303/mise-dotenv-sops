@@ -63,22 +63,6 @@ sep = "_"
 strict = true
 ```
 
-Then run `mise env` (optionally with `MISE_ENV`).
-
-Example:
-
-```bash
-MISE_ENV="local,stg" mise env --dotenv
-```
-
-Example output:
-
-```dotenv
-YAML_URL=http://localhost:3000
-JSON_URL=http://localhost:8080
-OVERRIDE_VAR=You can override var defined at .env.yaml!
-```
-
 ### SOPS decryption
 
 When decrypting a file with the corresponding identity, SOPS will look for a
