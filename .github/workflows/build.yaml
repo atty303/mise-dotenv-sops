@@ -8,7 +8,7 @@ jobs:
       contents: write
       id-token: write
     env:
-      BASH_ENV: ${{ env.RUNNER_TEMP }}/bash_env
+      BASH_ENV: ${{ runner.temp }}/bash_env
     steps:
       - name: Checkout
         uses: actions/checkout@v4
