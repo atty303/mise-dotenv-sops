@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# test/test.sh — publishing-style runner that enumerates test/activate/*/
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"

@@ -17,18 +17,17 @@ directly from [Mise](https://mise.jdx.dev/).
 
 ```bash
 # install the plugin (once per machine)
-mise plugin install dotenv-sops https://github.com/atty303/mise-dotenv-sops.git
+❯ mise plugin install dotenv-sops https://github.com/atty303/mise-dotenv-sops.git
 
 # in your project
-mise set "_.dotenv-sops="
+❯ mise set "_.dotenv-sops="
 
-# optionally set SOPS keys (when using encrypted files)
-# export MISE_SOPS_AGE_KEY='AGE-SECRET-KEY-...'
-# or set path
-# export MISE_SOPS_AGE_KEY_FILE=path/to/key.txt
+# create .env.yaml
+❯ echo '{"URL":"http://localhost:3000"}' > .env.json
 
 # show effective environment
-mise env
+❯ mise env --dotenv
+URL=http://localhost:3000
 ```
 
 A full example is available in [example/complete](./example/complete).
