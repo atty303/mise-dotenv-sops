@@ -10,8 +10,13 @@ mise plugin install dotenv-sops
 
 ## Usage
 
+```bash
+MISE_ENV=ci,sops MISE_SOPS_AGE_KEY_FILE=keys.txt mise env --dotenv
+```
+
+Outputs:
+
 ```dotenv
-# MISE_ENV=ci,sops MISE_SOPS_AGE_KEY_FILE=keys.txt mise env --dotenv
 [sops-dotenv INFO] .env.yaml: found
 [sops-dotenv INFO] .env.json: found
 [sops-dotenv INFO] .env.local.yaml: found
