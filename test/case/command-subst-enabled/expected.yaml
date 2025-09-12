@@ -1,6 +1,6 @@
 name: Command substitution is evaluated when enabled (trim, escape, env-off-inside)
 expected:
   KEY: value
-  TRIM: value
-  ESCAPED: $(echo foo)
+  ESCAPED1: $(echo foo)
+  ESCAPED2: $(echo foo)
   CMD_ENV_OFF: ""
