@@ -78,13 +78,22 @@ for case_yaml in "$here"/*/*/expected.yaml; do
       echo "  [MISMATCH] $key: got='$got_val' expected='$exp_val'"
       mismatches=1
     fi
-  done < <(echo "$expected_json" | jq -r '.expected | keys[]')
+  done < <(echo "$expected_json" | jq -r '.expected? // {} | keys[]')
+
+  # Verify missing keys
+  while IFS= read -r key; do
+    got_val="$(echo "$json" | jq -r --arg k "$key" '.[$k] // empty')"
+    if [ -n "$got_val" ]; then
+      echo "  [MISMATCH] $key: should not exist but got='$got_val'"
+      mismatches=1
+    fi
+  done < <(echo "$expected_json" | jq -r '.missing[]? // empty')
 
   if [ "$mismatches" -eq 0 ]; then
     echo "  [OK]"
     ((++pass))
   else
-    # mise doctor
+    mise doctor
     echo "  [FAIL]"
     ((++fail))
   fi

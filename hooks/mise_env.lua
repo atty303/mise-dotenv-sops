@@ -51,7 +51,15 @@ local function candidates()
   return xs
 end
 
-local function load_sops(p)
+local function load_error(message, strict)
+  if strict then
+    error(message)
+  else
+    log:error(message)
+  end
+end
+
+local function load_sops(p, strict)
   local envs = {}
 
   local ageKey = os.getenv("MISE_SOPS_AGE_KEY") or os.getenv("SOPS_AGE_KEY")
@@ -70,15 +78,7 @@ local function load_sops(p)
   if ok and out and #out > 0 then
     return out
   else
-    error(out)
-  end
-end
-
-local function load_error(message, strict)
-  if strict then
-    error(message)
-  else
-    log:error(message)
+    load_error(out, strict)
   end
 end
 
@@ -116,7 +116,7 @@ local function load_as_json(p, strict)
 
   local jsonRaw
   if hasSopsMetadata then
-    jsonRaw = load_sops(p)
+    jsonRaw = load_sops(p, strict)
   else
     if format == "yaml" then
       local ok2, out = pcall(cmd.exec, ("yq -o json %q"):format(p))
@@ -164,7 +164,7 @@ function PLUGIN:MiseEnv(ctx)
   local env_expansion = not (ctx.options and ctx.options.env == false)
   local command_expansion = ctx.options and ctx.options.command == true
   local nested_sep = ctx.options and ctx.options.sep or "_"
-  local strict = ctx.options and ctx.options.strict == true
+  local strict = not (ctx.options and ctx.options.strict == false)
 
   local files = candidates()
 
