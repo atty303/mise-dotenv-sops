@@ -27,6 +27,7 @@ for case_yaml in "$here"/*/*/expected.yaml; do
   json="$(mise env -J)" || {
     echo "  [FAIL] mise env -J failed"
     ((++fail))
+    mise doctor || true
     popd >/dev/null
     continue
   }
@@ -51,6 +52,7 @@ for case_yaml in "$here"/*/*/expected.yaml; do
   else
     echo "  [FAIL]"
     ((++fail))
+    mise doctor || true
   fi
 
   popd >/dev/null
