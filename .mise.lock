@@ -15,6 +15,10 @@ url = "https://github.com/jqlang/jq/releases/download/jq-1.8.1/jq-linux-amd64"
 version = "0.29.1"
 backend = "aqua:apple/pkl"
 
+[tools.sops]
+version = "3.10.2"
+backend = "aqua:getsops/sops"
+
 [tools.yq]
 version = "4.45.1"
 backend = "aqua:mikefarah/yq"
