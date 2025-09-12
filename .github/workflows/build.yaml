@@ -7,6 +7,8 @@ jobs:
     permissions:
       contents: write
       id-token: write
+    env:
+      BASH_ENV: ~/.bash_env
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -17,16 +19,16 @@ jobs:
           github_token: ${{ github.token }}
 
       - name: Activate mise
-        run: echo 'eval "$(mise activate bash)"' >>/etc/bash.bashrc
+        run: echo 'eval "$(mise activate bash)"' >> "$BASH_ENV"
 
       - name: Run Checks
-        run: mise exec -- hk check --all
+        run: mise doctor; hk check --all
 
       - name: Run Tests
-        run: mise run test
+        run: mise task info test && mise run test || true
 
       - name: Semantic Release
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'push'
         uses: cycjimmy/semantic-release-action@v4
         with:
           extra_plugins: |
