@@ -1,2 +1,2 @@
 [env]
-_.dotenv-sops = { log = "debug", lua_yaml = true }
+_.dotenv-sops = { log = "debug", yq = false }
