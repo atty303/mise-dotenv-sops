@@ -36,14 +36,14 @@ support shell-like expansions in values: `$VAR` and `$(command)`.
     ```
 
 2. Set SOPS keys if needed
-   - Via environment variables
-     - `MISE_SOPS_AGE_KEY` or `SOPS_AGE_KEY` (key text)
-     - `MISE_SOPS_AGE_KEY_FILE` or `SOPS_AGE_KEY_FILE` (path to a key file)
+  - Via environment variables
+    - `MISE_SOPS_AGE_KEY` or `SOPS_AGE_KEY` (key text)
+    - `MISE_SOPS_AGE_KEY_FILE` or `SOPS_AGE_KEY_FILE` (path to a key file)
 
 3. Load env
 
-     - mise loads automatically during activation. To inspect manually:
-       - `mise env` to see the current effective environment
+  - mise loads automatically during activation. To inspect manually:
+    - `mise env` to see the current effective environment
 
 ### Configuration (optional)
 
@@ -77,21 +77,18 @@ Tips
 
 ### FAQ
 
-- Q. Files not found or nothing loaded
-  - A. Only the project root is scanned. Check file names and extensions like
+- Files not found or nothing loaded
+  - Only the project root is scanned. Check file names and extensions like
     `.env.yaml`.
-- Q. Can I reference outer environment variables in expansions?
-  - A. Yes. Also, later values in the same file can reference earlier ones.
-- Q. Is command substitution risky?
-  - A. It is disabled by default.
+- Can I reference outer environment variables in expansions?
+  - Yes. Also, later values in the same file can reference earlier ones.
+- Is command substitution risky?
+  - It is disabled by default.
+- `mise env --env NAME` doesn't load variables from `.env.NAME.yaml`
+  - `--env` global option only affects `mise.toml` loading, it doesn't affect
+    plugins. Use `MISE_ENV=NAME mise env`.
 
-## For Developers
-
-### Repository layout (partial)
-
-- hooks/mise_env.lua: core logic to load env vars
-- lib/expand.lua: `$VAR` and `$(...)` expansion
-- test/test.sh: integration test runner (walks each test/case/*)
+## Development
 
 ### Local development
 
@@ -99,14 +96,13 @@ You can link the plugin locally:
 
 ```bash
 mise plugin link dotenv-sops . --force
-
 ```
 
 ### Tests
 
-- Run: `mise run test`
-- How it works
-  - Compares `mise env -J` output with each case's `expected.yaml`.
-  - Cases with `MISE_ENV=...` in the directory name automatically set MISE_ENV.
-  - SOPS keys are set temporarily according to `expected.yaml` using
-    `MISE_SOPS_AGE_KEY` / `MISE_SOPS_AGE_KEY_FILE`.
+Run `mise run test`.
+
+How it works:
+- Compares `mise env -J` output with each case's `expected.yaml`.
+- SOPS keys are set temporarily according to `expected.yaml` using
+  `MISE_SOPS_AGE_KEY` / `MISE_SOPS_AGE_KEY_FILE`.
