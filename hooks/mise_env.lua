@@ -169,7 +169,17 @@ function PLUGIN:MiseEnv(ctx)
   local command_subst = ctx.options and ctx.options.command == true
   local nested_sep = ctx.options and ctx.options.sep or "_"
   local strict = not (ctx.options and ctx.options.strict == false)
-  log:debug("options: { env=" .. tostring(env_subst) .. ", command=" .. tostring(command_subst) .. ", sep=\"" .. nested_sep .. "\", strict=" .. tostring(strict) .. " }")
+  log:debug(
+    "options: { env="
+      .. tostring(env_subst)
+      .. ", command="
+      .. tostring(command_subst)
+      .. ', sep="'
+      .. nested_sep
+      .. '", strict='
+      .. tostring(strict)
+      .. " }"
+  )
 
   local files = candidates()
 
