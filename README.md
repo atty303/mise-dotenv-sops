@@ -1,7 +1,8 @@
 # mise-dotenv-sops
 
-Load `.env` values from YAML/JSON with optional SOPS decryption, variable
-expansion (`$VAR`) and command substitution (`$(cmd)`) — directly from Mise.
+Load `.env` values from YAML/JSON with optional [SOPS](https://getsops.io/)
+decryption, variable expansion (`$VAR`) and command substitution (`$(cmd)`) —
+directly from [Mise](https://mise.jdx.dev/).
 
 [![Build](https://github.com/atty303/mise-dotenv-sops/actions/workflows/build.yaml/badge.svg?event=push)](https://github.com/atty303/mise-dotenv-sops/actions/workflows/build.yaml)
 [![MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/atty303/mise-dotenv-sops/blob/main/LICENSE)
@@ -45,7 +46,7 @@ A full example is available in [example/complete](./example/complete).
 
 ## Requirements
 
-- [mise](https://mise.jdx.dev/)
+- [`mise`](https://mise.jdx.dev/)
 - `mise use yq` (for YAML → JSON conversion when reading plain YAML)
 - `mise use sops` (only when decrypting encrypted files)
 
