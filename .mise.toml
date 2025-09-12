@@ -7,3 +7,10 @@ yq = "latest"
 [tasks.test]
 dir = "test"
 run = "./test.sh"
+
+[tasks."release:prepare"]
+description = "Prepare for release (Run from GitHub Actions)"
+run = [
+  """sed -E "s/(version = \\")[^\\"]*(\\")/\\\\1{{option(name='version')}}\\\\2/" metadata.lua > tmp.lua && mv tmp.lua metadata.lua""",
+  "zip dotenv-sops-v{{option(name='version')}}.zip *.lua hooks/*.lua"
+]
