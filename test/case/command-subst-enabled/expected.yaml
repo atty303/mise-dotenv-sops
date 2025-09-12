@@ -1,2 +1,3 @@
+name: Command substitution is evaluated when enabled
 expected:
   KEY: value

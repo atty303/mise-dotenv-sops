@@ -1,3 +1,4 @@
+name: Basic variable resolution
 expected:
   TOP: "top"
   NESTED__NUMBER: "1"

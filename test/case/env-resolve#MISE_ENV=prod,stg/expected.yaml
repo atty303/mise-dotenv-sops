@@ -1,3 +1,4 @@
+name: Resolve environments in the order MISE_ENV=prod,stg
 expected:
   BASE: base
   STG_NEW: stg_new
