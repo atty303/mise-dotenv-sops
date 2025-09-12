@@ -105,7 +105,7 @@ local function decode_yaml(p, raw, strict, yq)
     end
   end
 
-  local ok, out = pcall(cmd.exec, ("yq -o json %q"):format(p))
+  local ok, out = pcall(cmd.exec, ("yq eval -o json %q"):format(p))
   if ok and out and #out > 0 then
     log:debug("dotenv-sops: YAML decoded with yq: " .. type(out))
     log:debug(out)
