@@ -5,7 +5,7 @@ local expand = require("expand").expand
 local is_log = os.getenv("MISE_TOOL_OPTS__LOG") and true or false
 local function log(message)
   if is_log then
-    print("[sops-dotenv] " .. message)
+    io.stderr:write("[sops-dotenv] " .. message .. "\n")
   end
 end
 
