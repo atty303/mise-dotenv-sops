@@ -4,10 +4,11 @@ pkl = "latest"
 jq = "latest"
 yq = "latest"
 sops = "latest"
+deno = "latest"
 
 [tasks.test]
 dir = "test"
-run = "./test.sh"
+run = "deno run -A test.ts"
 
 [tasks.keygen]
 description = "Generate age key for test"

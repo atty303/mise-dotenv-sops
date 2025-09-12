@@ -1,0 +1,8 @@
+{
+  "imports": {
+    "@david/dax": "jsr:@david/dax@^0.43.2",
+    "@std/fs": "jsr:@std/fs@^1.0.19",
+    "@std/path": "jsr:@std/path@^1.1.2",
+    "@std/yaml": "jsr:@std/yaml@^1.0.9"
+  }
+}
