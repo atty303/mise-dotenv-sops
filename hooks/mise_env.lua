@@ -105,11 +105,18 @@ local function decode_yaml(p, raw, strict, yq)
     end
   end
 
-  local ok, out = pcall(cmd.exec, ("yq eval -o json %q"):format(p))
+  local yq_command = ("yq eval -o json %q"):format(p)
+  log:debug("$ " .. yq_command)
+  local ok, out = pcall(cmd.exec, yq_command)
   if ok and out and #out > 0 then
     log:debug("dotenv-sops: YAML decoded with yq: " .. type(out))
     log:debug(out)
-    return json.decode(out)
+    local ok2, decoded = pcall(json.decode, out)
+    if ok2 and decoded ~= nil then
+      return decoded
+    else
+      load_error("dotenv-sops: Failed decode JSON parsed from YAML with yq: " .. out, strict)
+    end
   else
     load_error("dotenv-sops: Failed decode YAML with yq: " .. p, strict)
     return
