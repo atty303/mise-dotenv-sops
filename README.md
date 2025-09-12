@@ -21,8 +21,6 @@ directly from [Mise](https://mise.jdx.dev/).
 
 # in your project
 ❯ mise set "_.dotenv-sops="
-
-# create .env.yaml
 ❯ echo '{"URL":"http://localhost:3000"}' > .env.json
 
 # show effective environment
