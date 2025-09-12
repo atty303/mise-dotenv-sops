@@ -1,0 +1,3 @@
+name: Resolve environments from previous dotenv files
+expected:
+  BASE: base +ci

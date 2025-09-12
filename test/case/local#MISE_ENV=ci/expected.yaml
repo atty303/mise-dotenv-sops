@@ -1,0 +1,6 @@
+name: Resolve local dotenv
+expected:
+  BASE: base
+  BASE_LOCAL: local @local
+  CI: ci
+  CI_LOCAL: ci local @ci.local
