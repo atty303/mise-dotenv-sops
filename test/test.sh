@@ -9,7 +9,7 @@ repo="$(cd "$here/.." && pwd)"
 mise plugins link dotenv-sops "$repo" --force
 trap 'mise plugins uninstall dotenv-sops' EXIT
 
-export MISE_TRUSTED_CONFIG_PATHS="${MISE_TRUSTED_CONFIG_PATHS-${MISE_TRUSTED_CONFIG_PATHS-}}"
+export MISE_TRUSTED_CONFIG_PATHS="${MISE_TRUSTED_CONFIG_PATHS-${here}}"
 
 pass=0
 fail=0
