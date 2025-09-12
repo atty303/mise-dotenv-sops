@@ -1,13 +1,11 @@
 # mise-dotenv-sops
 
-Load `.env` values from YAML/JSON with optional [SOPS](https://getsops.io/)
-decryption, variable expansion (`$VAR`) and command substitution (`$(cmd)`) —
-directly from [Mise](https://mise.jdx.dev/).
-
 [![Build](https://github.com/atty303/mise-dotenv-sops/actions/workflows/build.yaml/badge.svg?event=push)](https://github.com/atty303/mise-dotenv-sops/actions/workflows/build.yaml)
 [![MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/atty303/mise-dotenv-sops/blob/main/LICENSE)
 
----
+Load `.env` values from YAML/JSON with optional [SOPS](https://getsops.io/)
+decryption, variable expansion (`$VAR`) and command substitution (`$(cmd)`) —
+directly from [Mise](https://mise.jdx.dev/).
 
 - Cleanly loads environment variables from `.env.{yaml,json}` files in your
   project.
@@ -111,8 +109,8 @@ See [SOPS documentation](https://getsops.io/docs/).
 
 ### File loading order
 
-When `MISE_ENV=ENV1,ENV2`, existing files are read in this order and merged;
-later entries win.
+Files are loaded from the current directory only. When `MISE_ENV=ENV1,ENV2`,
+existing files are read in this order and merged; later entries win.
 
 - `.env.{yaml,json}`
 - `.env.local.{yaml,json}`
