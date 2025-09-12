@@ -5,8 +5,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "mise run release:prepare --version=${nextRelease.version}",
-        "publishCmd": "npx jsr publish"
+        "prepareCmd": "mise run release:prepare --version=${nextRelease.version}"
       }
     ],
     [
@@ -17,7 +16,10 @@
       }
     ],
     [
-      "@semantic-release/github"
+      "@semantic-release/github",
+      {
+        "assets": "dist/*.zip"
+      }
     ]
   ]
 }
