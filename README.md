@@ -83,7 +83,32 @@ JSON_URL=http://localhost:8080
 OVERRIDE_VAR=You can override var defined at .env.yaml!
 ```
 
-## File loading order
+### SOPS decryption
+
+When decrypting a file with the corresponding identity, SOPS will look for a
+text file name `keys.txt` located in a `sops` subdirectory of your user
+configuration directory:
+
+- On Linux, this would be `$XDG_CONFIG_HOME/sops/age/keys.txt`.
+- On macOS, this would be `$HOME/Library/Application Support/sops/age/keys.txt`.
+- On Windows, this would be `%AppData%\sops\age\keys.txt`.
+
+You can specify the location of this file manually by setting the environment
+variable `SOPS_AGE_KEY_FILE` or `MISE_SOPS_AGE_KEY_FILE`.
+Alternatively, you can provide the key(s) directly by setting the `SOPS_AGE_KEY`
+or `MISE_SOPS_AGE_KEY` environment variable.
+
+`MISE_SOPS_AGE_KEY` and `MISE_SOPS_AGE_KEY_FILE` are prioritized over
+`SOPS_AGE_KEY` and `SOPS_AGE_KEY_FILE`.
+And it can share
+with [Mise's secrets feature](https://mise.jdx.dev/environments/secrets.html).
+
+### SOPS encryption
+
+Nothing special. Just use `sops` CLI.
+See [SOPS documentation](https://getsops.io/docs/).
+
+### File loading order
 
 When `MISE_ENV=ENV1,ENV2`, existing files are read in this order and merged;
 later entries win.

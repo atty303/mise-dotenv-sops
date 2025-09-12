@@ -1,8 +1,14 @@
 [plugins]
-# Use latest version
 dotenv-sops = "https://github.com/atty303/mise-dotenv-sops.git"
-# Pin minimized version
-# dotenv-sops = "https://github.com/atty303/mise-dotenv-sops/releases/download/v1.3.0/dotenv-sops-v1.3.0.zip"
 
-[env]
-_.dotenv-sops = { log = "info", command = true }
+[env._.dotenv-sops]
+# log level: "debug" | "info" | "warn" | "error" | "off" (default: "off")
+log = "info"
+# allow $(...) command substitution (default: false)
+command = true
+# allow $VAR expansion (default: true)
+env = true
+# separator for flattening nested keys (default: "_")
+sep = "_"
+# stop on failure; when false, continue and log errors (default: true)
+strict = true
