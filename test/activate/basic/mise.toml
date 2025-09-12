@@ -1,2 +1,2 @@
-[tools]
-"dotenv-sops:activate" = "latest"
+[env]
+_.dotenv-sops = { log = "debug" }

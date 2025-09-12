@@ -22,10 +22,6 @@ for case_yaml in "$here"/*/*/expected.yaml; do
 
   pushd "$case_dir" >/dev/null
 
-  mise install --yes --quiet
-
-  MISE_TOOL_OPTS__LOG=1 mise env >/dev/null
-
   json="$(mise env -J)" || {
     echo "  [FAIL] mise env -J failed"
     ((++fail))
@@ -52,9 +48,9 @@ for case_yaml in "$here"/*/*/expected.yaml; do
     echo "  [OK]"
     ((++pass))
   else
+    mise doctor
     echo "  [FAIL]"
     ((++fail))
-    mise doctor || true
   fi
 
   popd >/dev/null

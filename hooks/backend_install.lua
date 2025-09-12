@@ -1,3 +1,3 @@
-function PLUGIN:BackendInstall(_ctx)
+function PLUGIN:BackendInstall(ctx)
   return {}
 end
