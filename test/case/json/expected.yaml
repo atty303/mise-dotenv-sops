@@ -1,0 +1,7 @@
+name: JSON file is successfully parsed
+expected:
+  NUMBER: "1"
+  STRING: foo
+  BOOL: "true"
+missing:
+  - "NULL"

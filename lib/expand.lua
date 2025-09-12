@@ -10,6 +10,10 @@ local function getenv(name, envtbl)
 end
 
 local function expand(input, envtbl, options)
+  if input == nil then
+    return
+  end
+
   options = options or {}
   local ESC = "\1DOLLAR_ESC\2"
   local s = tostring(input):gsub("\\%$", ESC)

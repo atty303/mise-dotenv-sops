@@ -1,0 +1,5 @@
+name: Sops encrypted json file is successfully decrypted
+sops:
+  key_file: ../../age-key.txt
+expected:
+  ENCRYPTED_enc: secret

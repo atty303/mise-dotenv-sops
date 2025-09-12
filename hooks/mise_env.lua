@@ -106,8 +106,10 @@ local function load_as_json(p, strict)
   -- Detect sops metadata
   local hasSopsMetadata = false
   if format == "yaml" then
+    -- Dirty impl maybe false positive
     hasSopsMetadata = string.find(raw, "\nsops:\n") ~= nil
   elseif format == "json" then
+    -- Dirty impl maybe false positive
     hasSopsMetadata = string.find(raw, '"sops":') ~= nil
   else
     assert(false, "Unreachable")
@@ -151,6 +153,8 @@ local function flatten_kv(obj, prefix, acc, sep)
     local key = prefix and (prefix .. sep .. k) or k
     if type(v) == "table" then
       flatten_kv(v, key, acc, sep)
+    elseif type(v) == "userdata" then
+      log:debug(k .. ": " .. type(v))
     else
       acc[key] = tostring(v)
     end
@@ -173,7 +177,9 @@ function PLUGIN:MiseEnv(ctx)
     local obj = load_as_json(f, strict)
     local kv = flatten_kv(obj, nil, nil, nested_sep)
     for k, v in pairs(kv) do
-      merged[k] = expand(v, merged, { cwd = cwd, command = command_expansion, env = env_expansion })
+      if v ~= nil then
+        merged[k] = expand(v, merged, { cwd = cwd, command = command_expansion, env = env_expansion })
+      end
     end
   end
 
