@@ -4,6 +4,10 @@ local tinyyaml = require("vendor/lua-tinyyaml/tinyyaml")
 local log = require("lib/log")
 local expand = require("lib/expand").expand
 
+local function is_windows()
+  return package.config:sub(1, 1) == "\\"
+end
+
 local function file_read(path)
   local f = io.open(path, "r")
   if not f then
@@ -83,7 +87,10 @@ local function load_sops(p, strict)
     envs.SOPS_AGE_KEY_FILE = ageKeyFile
     log:debug("SOPS_AGE_KEY_FILE found: " .. ageKeyFile)
   end
-  local ok, out = pcall(cmd.exec, ("sops decrypt --output-type json %q"):format(p), {
+  local sops_command = is_windows() and ("sops decrypt --output-type json %s"):format(p)
+    or ("sops decrypt --output-type json %q"):format(p)
+  log:debug("$ " .. sops_command)
+  local ok, out = pcall(cmd.exec, sops_command, {
     env = envs,
   })
   if ok and out and #out > 0 then
@@ -105,7 +112,7 @@ local function decode_yaml(p, raw, strict, yq)
     end
   end
 
-  local yq_command = ("yq eval -o json %q"):format(p)
+  local yq_command = is_windows() and ("yq eval -o json %s"):format(p) or ("yq eval -o json %q"):format(p)
   log:debug("$ " .. yq_command)
   local ok, out = pcall(cmd.exec, yq_command)
   if ok and out and #out > 0 then
