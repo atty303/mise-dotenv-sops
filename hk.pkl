@@ -188,11 +188,6 @@ local format_linters = new Mapping<String, Step> {
   }
 
   // # YAML
-  ["yaml:yamllint"] {
-    glob = List("*.yaml", "*.yml")
-    prefix = "mise exec python pipx yamllint --"
-    check = "yamllint {{files}}"
-  }
   ["yaml:yq"] {
     glob = List("*.yaml", "*.yml")
     stage = glob

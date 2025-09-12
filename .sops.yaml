@@ -1,0 +1,5 @@
+# sops configuration for tests
+creation_rules:
+  - age: >-
+      age1twwrsm7qeuv74prp0mrfatpy7cmx5zvu8spvnclqlkx7jdtkt33sdjwlc2
+    encrypted_suffix: _enc

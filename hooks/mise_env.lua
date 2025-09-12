@@ -51,45 +51,50 @@ local function candidates()
   return xs
 end
 
+local function load_sops(p)
+  local env = {}
+
+  local ageKey = os.getenv("MISE_SOPS_AGE_KEY") or os.getenv("SOPS_AGE_KEY")
+  if ageKey then
+    env.insert("SOPS_AGE_KEY", ageKey)
+  end
+  local ageKeyFile = os.getenv("MISE_SOPS_AGE_KEY_FILE") or os.getenv("SOPS_AGE_KEY_FILE")
+  if ageKeyFile then
+    env.insert("SOPS_AGE_KEY_FILE", ageKeyFile)
+  end
+  local ok, out = pcall(cmd.exec, ("sops decrypt --output-type json %q"):format(p), {
+    env = env,
+  })
+  if ok then
+    if out and #out > 0 then
+      return out
+    end
+  else
+    error(out)
+  end
+end
+
 local function load_as_json(p)
-  local ok, out = pcall(cmd.exec, ("sops decrypt --output-type json %q"):format(p))
-  if ok and out and #out > 0 then
-    local okj, decoded = pcall(json.decode, out)
-    if okj then
-      return decoded
+  local jsonOut = load_sops(p)
+  if jsonOut == nil then
+    if p:match("%.ya?ml$") then
+      local ok2, out2 = pcall(cmd.exec, ("yq -o json %q"):format(p))
+      if ok2 and out2 and #out2 > 0 then
+        jsonOut = out2
+      end
+    elseif p:match("%.json$") then
+      local okr, r = pcall(file.read, p)
+      if okr and r and #r > 0 then
+        jsonOut = r
+      end
+    else
+      error("Not supported format: " .. p)
     end
   end
 
-  if p:match("%.ya?ml$") then
-    local ok2, out2 = pcall(cmd.exec, ("yq -o json %q"):format(p))
-    if ok2 and out2 and #out2 > 0 then
-      local okj2, decoded2 = pcall(json.decode, out2)
-      if okj2 then
-        return decoded2
-      end
-    end
-    return {}
-  else
-    local raw
-    if file.read then
-      local okr, r = pcall(file.read, p)
-      if okr then
-        raw = r
-      end
-    end
-    if not raw then
-      local okc, cat = pcall(cmd.exec, ("cat %q"):format(p))
-      if okc then
-        raw = cat
-      end
-    end
-    if raw and #raw > 0 then
-      local okj3, decoded3 = pcall(json.decode, raw)
-      if okj3 then
-        return decoded3
-      end
-    end
-    return {}
+  local okj, decoded = pcall(json.decode, jsonOut)
+  if okj then
+    return decoded
   end
 end
 

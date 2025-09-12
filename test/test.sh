@@ -42,6 +42,18 @@ for case_yaml in "$here"/*/*/expected.yaml; do
     unset MISE_ENV || true
   fi
 
+  # Normalize expected to JSON object: { "KEY": "VAL", ... }
+  expected_json="$(yq -o json '. // {}' expected.yaml)"
+
+  # Set MISE_SOPS_AGE_KEY if .sops.key_ref exists
+  key_ref="$(echo "$expected_json" | jq -r '.sops.key.file // empty')"
+  if [[ -n $key_ref ]]; then
+    MISE_SOPS_AGE_KEY="$(grep -v '^#' "$case_dir"/"$key_ref")"
+    export MISE_SOPS_AGE_KEY
+  else
+    unset MISE_SOPS_AGE_KEY
+  fi
+
   json="$(mise env -J)" || {
     echo "  [FAIL] mise env -J failed"
     ((++fail))
@@ -49,9 +61,6 @@ for case_yaml in "$here"/*/*/expected.yaml; do
     popd >/dev/null
     continue
   }
-
-  # Normalize expected to JSON object: { "KEY": "VAL", ... }
-  expected_json="$(yq -o json '. // {}' expected.yaml)"
 
   # Compare only keys present in expected
   mismatches=0

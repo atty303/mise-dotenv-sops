@@ -1,0 +1,7 @@
+name: Sops encrypted file is successfully decrypted
+sops:
+  key:
+    file: ../../age-key.txt
+expected:
+  PLAINTEXT: plain
+  ENCRYPTED_enc: secret

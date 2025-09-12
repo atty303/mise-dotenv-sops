@@ -1,0 +1,10 @@
+[env]
+#_.dotenv-sops = { log = "debug" }
+
+[tasks.keygen]
+run = "age-keygen -o key.txt"
+tools = { sops = "latest", age = "latest" }
+
+[tasks.encrypt]
+run = "sops encrypt --"
+tools = { sops = "latest" }

@@ -3,10 +3,16 @@ hk = "latest"
 pkl = "latest"
 jq = "latest"
 yq = "latest"
+sops = "latest"
 
 [tasks.test]
 dir = "test"
 run = "./test.sh"
+
+[tasks.keygen]
+description = "Generate age key for test"
+run = "age-keygen -o test/age-key.txt"
+tools = { age = "latest" }
 
 [tasks."release:prepare"]
 description = "Prepare for release (Run from GitHub Actions)"
