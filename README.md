@@ -98,7 +98,8 @@ Tips
 You can link the plugin locally:
 
 ```bash
-mise plugins link dotenv-sops /path/to/mise-dotenv-sops --force
+mise plugin link dotenv-sops . --force
+
 ```
 
 ### Tests

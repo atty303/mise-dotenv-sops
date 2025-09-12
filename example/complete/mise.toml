@@ -5,4 +5,4 @@ dotenv-sops = "https://github.com/atty303/mise-dotenv-sops.git"
 # dotenv-sops = "https://github.com/atty303/mise-dotenv-sops/releases/download/v1.3.0/dotenv-sops-v1.3.0.zip"
 
 [env]
-_.dotenv-sops = { log = "info", commnad = true }
+_.dotenv-sops = { log = "info", command = true }

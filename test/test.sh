@@ -6,8 +6,8 @@ here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/.." && pwd)"
 
 # Link plugin under test
-mise plugins link dotenv-sops "$repo" --force
-trap 'mise plugins uninstall dotenv-sops' EXIT
+mise plugin link dotenv-sops "$repo" --force
+trap 'mise plugin uninstall dotenv-sops' EXIT
 
 export MISE_TRUSTED_CONFIG_PATHS="${MISE_TRUSTED_CONFIG_PATHS-${here}}"
 

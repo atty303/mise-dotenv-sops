@@ -165,10 +165,11 @@ end
 function PLUGIN:MiseEnv(ctx)
   log:set_level(ctx.options and ctx.options.log)
 
-  local env_expansion = not (ctx.options and ctx.options.env == false)
-  local command_expansion = ctx.options and ctx.options.command == true
+  local env_subst = not (ctx.options and ctx.options.env == false)
+  local command_subst = ctx.options and ctx.options.command == true
   local nested_sep = ctx.options and ctx.options.sep or "_"
   local strict = not (ctx.options and ctx.options.strict == false)
+  log:debug("options: { env=" .. tostring(env_subst) .. ", command=" .. tostring(command_subst) .. ", sep=\"" .. nested_sep .. "\", strict=" .. tostring(strict) .. " }")
 
   local files = candidates()
 
@@ -178,7 +179,7 @@ function PLUGIN:MiseEnv(ctx)
     local kv = flatten_kv(obj, nil, nil, nested_sep)
     for k, v in pairs(kv) do
       if v ~= nil then
-        merged[k] = expand(v, merged, { cwd = cwd, command = command_expansion, env = env_expansion })
+        merged[k] = expand(v, merged, { cwd = cwd, command = command_subst, env = env_subst })
       end
     end
   end
