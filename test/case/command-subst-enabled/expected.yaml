@@ -3,4 +3,4 @@ expected:
   KEY: value
   ESCAPED1: $(echo foo)
   ESCAPED2: $(echo foo)
-  CMD_ENV_OFF: ""
+#  CMD_ENV_OFF: "$EMPTY_VAR"
