@@ -1,6 +1,7 @@
 [tools]
 hk = "latest"
 pkl = "latest"
+jq = "latest"
 yq = "latest"
 
 [tasks.test]

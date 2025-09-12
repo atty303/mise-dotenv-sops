@@ -5,46 +5,23 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/.." && pwd)"
 
-# Link plugin under test (Publishing guide style)
+# Link plugin under test
 mise plugins link dotenv-sops "$repo" --force
+trap 'mise plugins uninstall dotenv-sops' EXIT
 
-# Tools required for assertions
-need() { command -v "$1" >/dev/null 2>&1 || {
-  echo "ERROR: $1 not found"
-  exit 2
-}; }
-need jq
-need yq # for expected.yaml → JSON
-
-# Default envs for tests (can be overridden per-case via env.sh if needed)
 export MISE_TRUSTED_CONFIG_PATHS="$here"
-export MISE_ENV="dev,prod"
-export MISE_TOOL_OPTS__SEP="__"
 
 pass=0
 fail=0
 
-# Enumerate activate testcases
-for case_dir in "$here/activate"/*/; do
+for case_yaml in "$here"/*/*/expected.yaml; do
+  case_dir=$(dirname "$case_yaml")
   [ -d "$case_dir" ] || continue
   name="$(basename "$case_dir")"
   echo "==> CASE: $name"
 
-  # Sanity: required files
-  [ -f "$case_dir/mise.toml" ] || {
-    echo "  [FAIL] missing mise.toml"
-    ((++fail))
-    continue
-  }
-  [ -f "$case_dir/expected.yaml" ] || {
-    echo "  [FAIL] missing expected.yaml"
-    ((++fail))
-    continue
-  }
-
   pushd "$case_dir" >/dev/null
 
-  # Run: activate backend should kick in for mise env -J
   json="$(mise env -J)" || {
     echo "  [FAIL] mise env -J failed"
     ((++fail))
