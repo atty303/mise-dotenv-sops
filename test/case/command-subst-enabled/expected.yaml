@@ -1,1 +1,2 @@
-KEY: value
+expected:
+  KEY: value

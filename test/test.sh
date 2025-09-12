@@ -24,6 +24,19 @@ for case_yaml in "$here"/*/*/expected.yaml; do
 
   pushd "$case_dir" >/dev/null
 
+  # Set MISE_ENV per case directory; if not present, unset it
+  if [[ $case_dir == *"MISE_ENV="* ]]; then
+    IFS='/' read -r -a __parts <<<"$case_dir"
+    for __p in "${__parts[@]}"; do
+      if [[ $__p == *MISE_ENV=* ]]; then
+        export MISE_ENV="${__p#*MISE_ENV=}"
+        break
+      fi
+    done
+  else
+    unset MISE_ENV || true
+  fi
+
   json="$(mise env -J)" || {
     echo "  [FAIL] mise env -J failed"
     ((++fail))
@@ -38,19 +51,19 @@ for case_yaml in "$here"/*/*/expected.yaml; do
   # Compare only keys present in expected
   mismatches=0
   while IFS= read -r key; do
-    exp_val="$(echo "$expected_json" | jq -r --arg k "$key" '.[$k]')"
+    exp_val="$(echo "$expected_json" | jq -r --arg k "$key" '.expected[$k]')"
     got_val="$(echo "$json" | jq -r --arg k "$key" '.[$k] // empty')"
     if [ "$got_val" != "$exp_val" ]; then
       echo "  [MISMATCH] $key: got='$got_val' expected='$exp_val'"
       mismatches=1
     fi
-  done < <(echo "$expected_json" | jq -r 'keys[]')
+  done < <(echo "$expected_json" | jq -r '.expected | keys[]')
 
   if [ "$mismatches" -eq 0 ]; then
     echo "  [OK]"
     ((++pass))
   else
-    mise doctor
+    # mise doctor
     echo "  [FAIL]"
     ((++fail))
   fi

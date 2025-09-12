@@ -1,4 +1,5 @@
-TOP: "top"
-NESTED__NUMBER: "1"
-NESTED__STRING: "foo"
-NESTED__BOOL: "true"
+expected:
+  TOP: "top"
+  NESTED__NUMBER: "1"
+  NESTED__STRING: "foo"
+  NESTED__BOOL: "true"

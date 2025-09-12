@@ -1,0 +1,6 @@
+expected:
+  BASE: base
+  STG_NEW: stg_new
+  STG_OVERRIDE: stg_override
+  PROD_NEW: prod_new
+  PROD_OVERRIDE: prod_override

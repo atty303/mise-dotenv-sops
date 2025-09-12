@@ -1,1 +1,2 @@
-KEY: $(echo "value")
+expected:
+  KEY: $(echo "value")

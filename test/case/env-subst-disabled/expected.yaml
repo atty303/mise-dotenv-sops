@@ -1,1 +1,2 @@
-KEY: $OUTER_ENV
+expected:
+  KEY: $OUTER_ENV
