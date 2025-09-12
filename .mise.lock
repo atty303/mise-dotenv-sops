@@ -1,4 +1,4 @@
-[tools.deno]
+[[tools.deno]]
 version = "2.5.0"
 backend = "core:deno"
 
@@ -6,11 +6,20 @@ backend = "core:deno"
 checksum = "blake3:0128ccc8fcea98a6c96deeefa124ee8440362356d4a484819032f8ee53316f87"
 size = 45345417
 
-[tools.hk]
+[tools.deno.platforms.windows-x64]
+checksum = "blake3:2fde41206127c9c43ac6b41c36c1da05317bd24f75b1c38170f741b1267784e7"
+size = 45138180
+
+[[tools.hk]]
 version = "1.12.0"
 backend = "aqua:jdx/hk"
 
-[tools.jq]
+[tools.hk.platforms.windows-x64]
+checksum = "blake3:82f91a17b4654f1a154347821758b667897931adac6c0f9142376b8f70a908ae"
+size = 4353481
+url = "https://github.com/jdx/hk/releases/download/v1.12.0/hk-x86_64-pc-windows-msvc.zip"
+
+[[tools.jq]]
 version = "1.8.1"
 backend = "aqua:jqlang/jq"
 
@@ -19,15 +28,25 @@ checksum = "sha256:020468de7539ce70ef1bceaf7cde2e8c4f2ca6c3afb84642aabc5c97d9fc2
 size = 2255816
 url = "https://github.com/jqlang/jq/releases/download/jq-1.8.1/jq-linux-amd64"
 
-[tools.pkl]
+[tools.jq.platforms.windows-x64]
+checksum = "sha256:23cb60a1354eed6bcc8d9b9735e8c7b388cd1fdcb75726b93bc299ef22dd9334"
+size = 1026560
+url = "https://github.com/jqlang/jq/releases/download/jq-1.8.1/jq-windows-amd64.exe"
+
+[[tools.pkl]]
 version = "0.29.1"
 backend = "aqua:apple/pkl"
 
-[tools.sops]
+[[tools.sops]]
 version = "3.10.2"
 backend = "aqua:getsops/sops"
 
-[tools.yq]
+[tools.sops.platforms.windows-x64]
+checksum = "sha256:056d18d9f12966aebd33a8181b54c358bcb312661fadc5a3141bb6f84b9c3502"
+size = 46237696
+url = "https://github.com/getsops/sops/releases/download/v3.10.2/sops-v3.10.2.amd64.exe"
+
+[[tools.yq]]
 version = "4.47.2"
 backend = "aqua:mikefarah/yq"
 
@@ -35,3 +54,8 @@ backend = "aqua:mikefarah/yq"
 checksum = "blake3:591d393685cfa0f7698802eede1b9697b7772b072d734be69b0163be90a7787a"
 size = 11477176
 url = "https://github.com/mikefarah/yq/releases/download/v4.47.2/yq_linux_amd64"
+
+[tools.yq.platforms.windows-x64]
+checksum = "blake3:40217c6f304c913aab1c09189d8ecd93e7253d32be9e230abeaa1257b1da62cf"
+size = 11908608
+url = "https://github.com/mikefarah/yq/releases/download/v4.47.2/yq_windows_amd64.exe"

@@ -96,7 +96,7 @@ await discovery((spec) => {
       "piped",
     ).noThrow();
     if (!spec.failure && result.code !== 0) {
-      if (Deno.env.get("TEST_MISE_DOCOTR") != null) {
+      if (Deno.env.get("TEST_MISE_DOCTOR") != null) {
         await $`mise doctor`.cwd(spec.dir).env(testEnv).noThrow();
       }
       throw new Error(`mise env -J failed with code ${result.code}`);
