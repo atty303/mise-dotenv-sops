@@ -1,0 +1,5 @@
+name: Nested environment variables
+expected:
+  NESTED-KEY: value
+  NESTED-CHILD-KEY: child
+

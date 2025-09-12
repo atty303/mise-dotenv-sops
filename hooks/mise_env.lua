@@ -95,7 +95,6 @@ end
 
 local function flatten_kv(obj, prefix, acc, sep)
   acc = acc or {}
-  sep = sep or (os.getenv("MISE_TOOL_OPTS__SEP") or "__")
   if type(obj) ~= "table" then
     return acc
   end
@@ -115,13 +114,14 @@ function PLUGIN:MiseEnv(ctx)
 
   local env_expansion = not (ctx.options and ctx.options.env == false)
   local command_expansion = ctx.options and ctx.options.command == true
+  local nested_sep = ctx.options and ctx.options.sep or "_"
 
   local files = candidates()
 
   local merged = {}
   for _, f in ipairs(files) do
     local obj = load_as_json(f)
-    local kv = flatten_kv(obj)
+    local kv = flatten_kv(obj, nil, nil, nested_sep)
     for k, v in pairs(kv) do
       merged[k] = expand(v, merged, { cwd = cwd, command = command_expansion, env = env_expansion })
     end
