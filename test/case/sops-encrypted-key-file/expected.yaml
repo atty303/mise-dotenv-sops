@@ -1,0 +1,6 @@
+name: Sops encrypted file is successfully decrypted with SOPS_AGE_KEY_FILE
+sops:
+  key_file: ../../age-key.txt
+expected:
+  PLAINTEXT: plain
+  ENCRYPTED_enc: secret

@@ -1,4 +1,4 @@
-name: Sops encrypted file is successfully decrypted
+name: Sops encrypted file is successfully decrypted by SOPS_AGE_KEY
 sops:
   key:
     file: ../../age-key.txt

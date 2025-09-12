@@ -45,13 +45,20 @@ for case_yaml in "$here"/*/*/expected.yaml; do
   # Normalize expected to JSON object: { "KEY": "VAL", ... }
   expected_json="$(yq -o json '. // {}' expected.yaml)"
 
-  # Set MISE_SOPS_AGE_KEY if .sops.key_ref exists
   key_ref="$(echo "$expected_json" | jq -r '.sops.key.file // empty')"
   if [[ -n $key_ref ]]; then
     MISE_SOPS_AGE_KEY="$(grep -v '^#' "$case_dir"/"$key_ref")"
     export MISE_SOPS_AGE_KEY
   else
     unset MISE_SOPS_AGE_KEY
+  fi
+
+  key_file="$(echo "$expected_json" | jq -r '.sops.key_file // empty')"
+  if [[ -n $key_file ]]; then
+    MISE_SOPS_AGE_KEY_FILE="$key_file"
+    export MISE_SOPS_AGE_KEY_FILE
+  else
+    unset MISE_SOPS_AGE_KEY_FILE
   fi
 
   json="$(mise env -J)" || {
