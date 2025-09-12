@@ -46,10 +46,6 @@ local function decrypt_sops(filename)
   local command = ("sops decrypt --output-type json " .. repl):format(filename)
   log:debug("executing " .. command)
   local out = cmd.exec(command, { env = envs })
-  -- workaround for sops on windows
-  if utils.is_windows() then
-    out = out:gsub("\r\n", "\n")
-  end
   return out
 end
 

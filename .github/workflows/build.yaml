@@ -55,6 +55,11 @@ jobs:
     env:
       BASH_ENV: /tmp/bash_env
     steps:
+      - name: Configure Git
+        if: runner.os == 'Windows'
+        run: |
+          git config --global core.autocrlf false
+
       - name: Checkout
         uses: actions/checkout@v4
 
