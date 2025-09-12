@@ -17,7 +17,7 @@ fail=0
 for case_yaml in "$here"/*/*/expected.yaml; do
   case_dir=$(dirname "$case_yaml")
   [ -d "$case_dir" ] || continue
-  name="$(basename "$case_dir")"
+  name="$(basename $(dirname "$case_dir"))/$(basename "$case_dir")"
   echo "==> CASE: $name"
 
   pushd "$case_dir" >/dev/null
@@ -35,7 +35,7 @@ for case_yaml in "$here"/*/*/expected.yaml; do
   }
 
   # Normalize expected to JSON object: { "KEY": "VAL", ... }
-  expected_json="$(yq -o=json '.' expected.yaml)"
+  expected_json="$(yq -o json '. // {}' expected.yaml)"
 
   # Compare only keys present in expected
   mismatches=0
