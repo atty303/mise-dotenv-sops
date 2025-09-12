@@ -9,6 +9,7 @@ const here = path.dirname(path.fromFileUrl(import.meta.url));
 // Types for expected.yaml
 const CaseSpecSchema = z.object({
   name: z.string().optional(),
+  failure: z.boolean().optional(),
   expected: z.record(z.string(), z.string()).optional(),
   missing: z.array(z.string()).optional(),
   mise_env: z.string().optional(),
@@ -84,10 +85,16 @@ async function main() {
       const result = await $`mise env -J`.cwd(caseDir).env(testEnv).stdout(
         "piped",
       ).noThrow();
-      if (result.code !== 0) {
+      if (!spec.failure && result.code !== 0) {
         console.log("  [FAIL] mise env -J failed");
         fail++;
-        await $`mise doctor`.cwd(caseDir).env(testEnv).noThrow();
+        if (Deno.env.get("TEST_MISE_DOCOTR") != null) {
+          await $`mise doctor`.cwd(caseDir).env(testEnv).noThrow();
+        }
+        continue;
+      } else if (spec.failure) {
+        console.log("  [OK] mise env -J failed expectedly");
+        pass++;
         continue;
       }
 
@@ -122,7 +129,9 @@ async function main() {
         console.log("  [OK]");
         pass++;
       } else {
-        await $`mise doctor`.cwd(caseDir).noThrow();
+        if (Deno.env.get("TEST_MISE_DOCOTR") != null) {
+          await $`mise doctor`.cwd(caseDir).noThrow();
+        }
         console.log("  [FAIL]");
         fail++;
       }

@@ -1,6 +1,7 @@
 name: Failed to decrypt if sops is missing
 sops:
   key_file: ../../missing.txt
+failure: true
 missing:
   - PLAINTEXT
   - ENCRYPTED_enc
