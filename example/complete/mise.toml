@@ -1,6 +1,6 @@
 [plugins]
 # Use latest version
-dotenv-sops = "https://github.com/atty303/mise-dotenv-sops"
+dotenv-sops = "https://github.com/atty303/mise-dotenv-sops.git"
 # Pin minimized version
 # dotenv-sops = "https://github.com/atty303/mise-dotenv-sops/releases/download/v1.3.0/dotenv-sops-v1.3.0.zip"
 
