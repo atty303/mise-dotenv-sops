@@ -111,9 +111,10 @@ local function flatten_kv(obj, prefix, acc, sep)
 end
 
 function PLUGIN:MiseEnv(ctx)
-  log:set_level(ctx.options.log)
+  log:set_level(ctx.options and ctx.options.log)
 
-  local command_expansion = ctx.options and ctx.options.command and true or false
+  local env_expansion = not (ctx.options and ctx.options.env == false)
+  local command_expansion = ctx.options and ctx.options.command == true
 
   local files = candidates()
 
@@ -122,7 +123,7 @@ function PLUGIN:MiseEnv(ctx)
     local obj = load_as_json(f)
     local kv = flatten_kv(obj)
     for k, v in pairs(kv) do
-      merged[k] = expand(v, merged, { cwd = cwd, command = command_expansion })
+      merged[k] = expand(v, merged, { cwd = cwd, command = command_expansion, env = env_expansion })
     end
   end
 

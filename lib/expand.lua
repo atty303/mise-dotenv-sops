@@ -10,16 +10,19 @@ local function getenv(name, envtbl)
 end
 
 local function expand(input, envtbl, options)
+  options = options or {}
   local ESC = "\1DOLLAR_ESC\2"
   local s = tostring(input):gsub("\\%$", ESC)
 
   -- ${NAME}, $NAME
-  s = s:gsub("%${([A-Za-z_][A-Za-z0-9_]*)}", function(n)
-    return getenv(n, envtbl)
-  end)
-  s = s:gsub("%$([A-Za-z_][A-Za-z0-9_]*)", function(n)
-    return getenv(n, envtbl)
-  end)
+  if not (options.env == false) then
+    s = s:gsub("%${([A-Za-z_][A-Za-z0-9_]*)}", function(n)
+      return getenv(n, envtbl)
+    end)
+    s = s:gsub("%$([A-Za-z_][A-Za-z0-9_]*)", function(n)
+      return getenv(n, envtbl)
+    end)
+  end
 
   -- $(command)
   s = s:gsub("%$%b()", function(m)
@@ -28,12 +31,14 @@ local function expand(input, envtbl, options)
     end
     local inner = m:match("^%$%((.*)%)$") or ""
     inner = inner:gsub("\\%$", ESC)
-    inner = inner:gsub("%${([A-Za-z_][A-Za-z0-9_]*)}", function(n)
-      return getenv(n, envtbl)
-    end)
-    inner = inner:gsub("%$([A-Za-z_][A-Za-z0-9_]*)", function(n)
-      return getenv(n, envtbl)
-    end)
+    if not (options.env == false) then
+      inner = inner:gsub("%${([A-Za-z_][A-Za-z0-9_]*)}", function(n)
+        return getenv(n, envtbl)
+      end)
+      inner = inner:gsub("%$([A-Za-z_][A-Za-z0-9_]*)", function(n)
+        return getenv(n, envtbl)
+      end)
+    end
     local ok, out = pcall(cmd.exec, inner, options or {})
     out = (ok and out or ""):gsub("%s*$", "")
     return out

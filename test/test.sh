@@ -11,6 +11,8 @@ trap 'mise plugins uninstall dotenv-sops' EXIT
 
 export MISE_TRUSTED_CONFIG_PATHS="${MISE_TRUSTED_CONFIG_PATHS-${here}}"
 
+export OUTER_ENV="outer"
+
 pass=0
 fail=0
 
