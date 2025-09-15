@@ -16,6 +16,10 @@ function M:set_level(level_name)
   self.level = levels[level_name] or 4
 end
 
+function M:debug_enabled()
+  return self.level == 0
+end
+
 local colors = {
   reset = "\27[0m",
   debug = "\27[90m",

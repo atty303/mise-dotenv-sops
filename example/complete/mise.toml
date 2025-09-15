@@ -1,7 +1,19 @@
 [plugins]
 dotenv-sops = "https://github.com/atty303/mise-dotenv-sops.git"
 
+[env]
+___________MISE_DOTENV_SOPS_DIR = "{{config_root}}:{{get_env(name='___________MISE_DOTENV_SOPS_DIR', default='')}}"
+
 [env._.dotenv-sops]
+# files to load in order
+path = [
+  ".env",
+  ".env.local",
+  ".env.json",
+  ".env.local.json",
+  ".env.yaml",
+  ".env.local.yaml",
+]
 # log level: "debug" | "info" | "warn" | "error" | "off" (default: "off")
 log = "info"
 # allow $(...) command substitution (default: false)
@@ -14,3 +26,4 @@ sep = "_"
 strict = true
 # use slower but complete yq parser instead of lua-tinyyaml (default: false)
 yq = false
+dir = "{{config_root}}"

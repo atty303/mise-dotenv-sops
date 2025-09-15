@@ -99,38 +99,10 @@ local function flatten_kv(obj, prefix, acc, sep)
   return acc
 end
 
-local function candidates()
-  local xs = {}
-  local missing = {}
-  local function push(p)
-    if utils.file_exists(p) then
-      table.insert(xs, p)
-    else
-      table.insert(missing, p)
-    end
-  end
-
-  function push_ext(p)
-    push(p)
-    push(p .. ".json")
-    push(p .. ".yaml")
-  end
-
-  push_ext(".env")
-  push_ext(".env.local")
-
-  local envs = utils.split_csv(os.getenv("MISE_ENV"))
-  for _, e in ipairs(envs) do
-    push_ext(".env." .. e)
-    push_ext(".env." .. e .. ".local")
-  end
-
-  return { found = xs, missing = missing }
-end
-
 function PLUGIN:MiseEnv(ctx)
   local co = ctx.options or {}
   local options = {
+    path = (co.path or {}),
     log = (co.log or "off"),
     env = not (co.env == false),
     command = (co.command == true),
@@ -140,32 +112,43 @@ function PLUGIN:MiseEnv(ctx)
   }
 
   log:set_level(options.log)
-  log:debug(utils.dump(options))
 
-  local c = candidates()
-  log:info("discovered .env: " .. json.encode(c.found))
-  log:debug("missing .env: " .. json.encode(c.missing))
+  if log:debug_enabled() then
+    log:debug("-------- dotenv-sops called --------")
+    log:debug("ctx = " .. utils.dump(ctx))
+    local env = cmd.exec("env")
+    log:debug("env = " .. env)
+  end
 
   local merged = {}
-  for _, f in ipairs(c.found) do
-    log:debug("loading " .. f)
-    local obj = utils.try(function()
-      return load_dotenv(f, options)
-    end, function(e)
-      if options.strict then
-        error("[dotenv-sops] " .. utils.dump(e))
-      else
-        log:error(e)
+  for _, f in ipairs(options.path) do
+    if not utils.file_exists(f) then
+      log:debug(f .. ": no such file")
+    else
+      log:info(f .. ": loading")
+      local obj = utils.try(function()
+        return load_dotenv(f, options)
+      end, function(e)
+        if options.strict then
+          error("[dotenv-sops] " .. utils.dump(e))
+        else
+          log:error(e)
+        end
+      end)
+      if obj == nil then
+        log:warning(f .. ": ignore (strict=false)")
       end
-    end)
-    if obj == nil then
-      log:warning(f .. ": ignore (strict=false)")
-    end
 
-    local kv = flatten_kv(obj, nil, nil, options.sep)
-    for k, v in pairs(kv) do
-      if v ~= nil then
-        merged[k] = expand(v, merged, { cwd = cwd, command = options.command, env = options.env })
+      local kv = flatten_kv(obj, nil, nil, options.sep)
+      for k, v in pairs(kv) do
+        if v ~= nil then
+          merged[k] = expand(v, merged, { cwd = cwd, command = options.command, env = options.env })
+        end
+      end
+
+      log:info(f .. ": loaded " .. tostring(utils.table_length(kv)) .. " keys")
+      if log:debug_enabled() then
+        log:debug("merged = " .. json.encode(merged))
       end
     end
   end
@@ -174,5 +157,10 @@ function PLUGIN:MiseEnv(ctx)
   for k, v in pairs(merged) do
     table.insert(out, { key = k, value = v })
   end
+
+  if log:debug_enabled() then
+    log:debug("out = " .. json.encode(out))
+  end
+
   return out
 end

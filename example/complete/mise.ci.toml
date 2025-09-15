@@ -1,0 +1,10 @@
+[env._.dotenv-sops]
+path = [
+  ".env.ci",
+  ".env.ci.local",
+  ".env.ci.json",
+  ".env.ci.local.json",
+  ".env.ci.yaml",
+  ".env.ci.local.yaml",
+]
+log = "debug"

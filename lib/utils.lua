@@ -58,4 +58,12 @@ function M.split_csv(s)
   return t
 end
 
+function M.table_length(t)
+  local count = 0
+  for _ in pairs(t) do
+    count = count + 1
+  end
+  return count
+end
+
 return M
