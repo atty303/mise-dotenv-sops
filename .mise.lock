@@ -14,6 +14,11 @@ size = 45138180
 version = "1.12.0"
 backend = "aqua:jdx/hk"
 
+[tools.hk.platforms.linux-x64]
+checksum = "blake3:5f4f62704bca96314d3ae11e2b0f0c9e76d07058f18676a5c31981763eb81d16"
+size = 6753765
+url = "https://github.com/jdx/hk/releases/download/v1.12.0/hk-x86_64-unknown-linux-gnu.tar.gz"
+
 [tools.hk.platforms.windows-x64]
 checksum = "blake3:82f91a17b4654f1a154347821758b667897931adac6c0f9142376b8f70a908ae"
 size = 4353481
@@ -37,9 +42,19 @@ url = "https://github.com/jqlang/jq/releases/download/jq-1.8.1/jq-windows-amd64.
 version = "0.29.1"
 backend = "aqua:apple/pkl"
 
+[tools.pkl.platforms.linux-x64]
+checksum = "blake3:8b26122653f2b25453211286c68f96eb53373763dc743bf8ff6c2c80917848e2"
+size = 103994144
+url = "https://github.com/apple/pkl/releases/download/0.29.1/pkl-linux-amd64"
+
 [[tools.sops]]
 version = "3.10.2"
 backend = "aqua:getsops/sops"
+
+[tools.sops.platforms.linux-x64]
+checksum = "sha256:79b0f844237bd4b0446e4dc884dbc1765fc7dedc3968f743d5949c6f2e701739"
+size = 45011128
+url = "https://github.com/getsops/sops/releases/download/v3.10.2/sops-v3.10.2.linux.amd64"
 
 [tools.sops.platforms.windows-x64]
 checksum = "sha256:056d18d9f12966aebd33a8181b54c358bcb312661fadc5a3141bb6f84b9c3502"

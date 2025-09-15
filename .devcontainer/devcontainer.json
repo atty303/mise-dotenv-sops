@@ -10,11 +10,10 @@
   },
   "remoteUser": "vscode",
   "remoteEnv": {
-    "PATH": "${containerEnv:HOME}/.local/bin:${containerEnv:HOME}/.local/share/mise/shims:${containerEnv:PATH}",
+    "PATH": "/home/vscode/.local/bin:${containerEnv:PATH}",
     "MISE_TRUSTED_CONFIG_PATHS": "${containerWorkspaceFolder}"
   },
   "postStartCommand": {
-    "mise": "${HOME}/.local/bin/mise install --yes && mise doctor",
-    "hk": "${HOME}/.local/bin/mise exec -- hk install --mise"
+    "mise": "mise install --yes && mise doctor && hk install --mise"
   }
 }
